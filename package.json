@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:apitest": "tsc -b && vite build --mode apitest",
     "lint": "eslint .",
     "preview": "vite preview"
   },
