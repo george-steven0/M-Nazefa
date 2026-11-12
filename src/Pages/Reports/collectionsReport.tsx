@@ -3,11 +3,16 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import dayjs, { type Dayjs } from "dayjs";
 import { Button, DatePicker, Progress, Select, Skeleton, Table, Tag, type TableProps } from "antd";
-import { FaPoundSign } from "react-icons/fa";
+import { FaPoundSign, FaRegFileExcel, FaRegFilePdf } from "react-icons/fa";
 import { BsBoxSeam } from "react-icons/bs";
 import { LuCalendarDays } from "react-icons/lu";
+import { toast } from "react-toastify";
 import { useSearchBox } from "../../components/Common/Search/searchInput";
-import { useGetReservationDailyCollectionsReportQuery } from "../../components/APIs/Reservations/RESERVATION_QUERY";
+import {
+  useGetReservationDailyCollectionsReportQuery,
+  useLazyGetReservationDailyCollectionsReportExcelQuery,
+  useLazyGetReservationDailyCollectionsReportPdfQuery,
+} from "../../components/APIs/Reservations/RESERVATION_QUERY";
 import type {
   collectionStatus,
   dailyCollectionItemProps,
@@ -20,7 +25,9 @@ const toWireDate = (date: Dayjs) => date.format("YYYY-MM-DD");
 const formatMoney = (value: number) =>
   value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-const STATUSES: collectionStatus[] = ["Paid", "Partial", "Unpaid", "Free"];
+// Fully paid reservations are left out of the collections report by the API — nothing left to
+// collect — so "Paid" is not offered as a filter. STATUS_STYLES still carries it for safety.
+const STATUSES: collectionStatus[] = ["Partial", "Unpaid", "Free"];
 
 const STATUS_STYLES: Record<collectionStatus, { label: string; className: string }> = {
   Paid: { label: "COLLECTION_PAID", className: "bg-green-50 text-green-700 border-green-500/60" },
@@ -59,11 +66,46 @@ const CollectionsReport = () => {
 
   const { SearchBox, debounceValue } = useSearchBox({ placeholder: t("SEARCH") });
 
-  const { data: reportRes, isLoading, isFetching } = useGetReservationDailyCollectionsReportQuery({
+  // Both the table and the two downloads read the same filters, so a file always matches the screen
+  const filterParams = {
     dateFilter: toWireDate(dateFilter),
     status: statusFilter,
     searchKey: debounceValue ? encodeURIComponent(debounceValue.trim()) : undefined,
-  });
+  };
+
+  const { data: reportRes, isLoading, isFetching } = useGetReservationDailyCollectionsReportQuery(filterParams);
+
+  const [triggerPdf, { isFetching: isPdfLoading }] =
+    useLazyGetReservationDailyCollectionsReportPdfQuery();
+  const [triggerExcel, { isFetching: isExcelLoading }] =
+    useLazyGetReservationDailyCollectionsReportExcelQuery();
+
+  const saveBlob = (blob: Blob, extension: "pdf" | "xlsx") => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `collections-report-${dateFilter.format("YYYY-MM-DD")}.${extension}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadPdf = async () => {
+    try {
+      saveBlob(await triggerPdf(filterParams).unwrap(), "pdf");
+    } catch {
+      toast.error(t("REPORT_PDF_FAILED"));
+    }
+  };
+
+  const handleDownloadExcel = async () => {
+    try {
+      saveBlob(await triggerExcel(filterParams).unwrap(), "xlsx");
+    } catch {
+      toast.error(t("REPORT_EXCEL_FAILED"));
+    }
+  };
 
   const report = reportRes?.data;
   const totalAmount = report?.totalAmount ?? 0;
@@ -239,6 +281,29 @@ const CollectionsReport = () => {
           </div>
 
           <div className="grow min-w-[200px]">{SearchBox()}</div>
+
+          {/* Downloads carry the filters above, so each file matches the table below */}
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={handleDownloadPdf}
+              loading={isPdfLoading}
+              disabled={isLoading || isFetching}
+              icon={<FaRegFilePdf />}
+              className="min-h-10 capitalize bg-mainColor/80 text-white hover:bg-mainColor disabled:bg-gray-300 disabled:text-white"
+            >
+              {t("DOWNLOAD_PDF")}
+            </Button>
+
+            <Button
+              onClick={handleDownloadExcel}
+              loading={isExcelLoading}
+              disabled={isLoading || isFetching}
+              icon={<FaRegFileExcel />}
+              className="min-h-10 capitalize bg-green-700/90 text-white hover:bg-green-700 border-transparent disabled:bg-gray-300 disabled:text-white"
+            >
+              {t("DOWNLOAD_EXCEL")}
+            </Button>
+          </div>
         </div>
       </header>
 

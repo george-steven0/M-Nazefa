@@ -321,6 +321,7 @@
     "LAST_RESERVATION_DATE": "تاريخ اخر حجز",
     "CREATION_DATE": "تاريخ الأنشاء",
     "DOWNLOAD_PDF": "تحميل ملف PDF",
+    "DOWNLOAD_EXCEL": "تحميل ملف إكسيل",
     "SELECT_WORKERS_DESCRIPTION": "ابحث واختر العمال لتعيينهم لهذا الحجز",
     "SELECTED_WORKERS": "العمال المختارين",
     "NO_WORKERS_SELECTED": "لم يتم اختيار عمال",
@@ -699,5 +700,6 @@
     "ALL_RESERVATIONS": "كل الحجوزات",
     "GENERATING": "جاري الإنشاء",
     "NO_RESERVATIONS_FOR_THIS_DAY": "لا توجد حجوزات لهذا اليوم",
-    "REPORT_PDF_FAILED": "فشل إنشاء تقرير PDF"
+    "REPORT_PDF_FAILED": "فشل إنشاء تقرير PDF",
+    "REPORT_EXCEL_FAILED": "فشل إنشاء ملف الإكسيل"
 }

@@ -29,6 +29,12 @@ const buildReportHeaders = (params?: dailyReportFilterParams) => ({
   ...(params?.dateFilter ? { dateFilter: params.dateFilter } : {}),
 });
 
+const buildCollectionsHeaders = (params?: dailyCollectionsFilterParams) => ({
+  ...(params?.dateFilter ? { dateFilter: params.dateFilter } : {}),
+  ...(params?.status ? { status: params.status } : {}),
+  ...(params?.searchKey ? { searchKey: params.searchKey } : {}),
+});
+
 const reservationQuery = API.injectEndpoints({
   endpoints: (builder) => ({
     getAllReservations: builder.query<
@@ -179,14 +185,37 @@ const reservationQuery = API.injectEndpoints({
       query: (params) => ({
         url: "/Reservation/GetReservationDailyCollectionsReport",
         method: "GET",
-        headers: {
-          ...(params?.dateFilter ? { dateFilter: params.dateFilter } : {}),
-          ...(params?.status ? { status: params.status } : {}),
-          ...(params?.searchKey ? { searchKey: params.searchKey } : {}),
-        },
+        headers: buildCollectionsHeaders(params ?? undefined),
       }),
       // Payment and reservation changes invalidate "reservations"
       providesTags: ["reservations"],
+    }),
+
+    // Collections report as a file; same filters as the screen, so the download matches the table
+    getReservationDailyCollectionsReportPdf: builder.query<
+      Blob,
+      dailyCollectionsFilterParams | void
+    >({
+      query: (params) => ({
+        url: "/Reservation/GetReservationDailyCollectionsReportPdf",
+        method: "GET",
+        headers: buildCollectionsHeaders(params ?? undefined),
+        responseHandler: (response: Response) => response.blob(),
+        cache: "no-cache",
+      }),
+    }),
+
+    getReservationDailyCollectionsReportExcel: builder.query<
+      Blob,
+      dailyCollectionsFilterParams | void
+    >({
+      query: (params) => ({
+        url: "/Reservation/GetReservationDailyCollectionsReportExcel",
+        method: "GET",
+        headers: buildCollectionsHeaders(params ?? undefined),
+        responseHandler: (response: Response) => response.blob(),
+        cache: "no-cache",
+      }),
     }),
 
     getDailyReservationReportPdf: builder.query<
@@ -218,4 +247,6 @@ export const {
   useGetDailyReservationReportQuery,
   useGetReservationDailyCollectionsReportQuery,
   useLazyGetDailyReservationReportPdfQuery,
+  useLazyGetReservationDailyCollectionsReportPdfQuery,
+  useLazyGetReservationDailyCollectionsReportExcelQuery,
 } = reservationQuery;

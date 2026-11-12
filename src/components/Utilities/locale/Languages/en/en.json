@@ -322,6 +322,7 @@
     "LAST_RESERVATION_DATE": "last reservation date",
     "CREATION_DATE": "Creation Date",
     "DOWNLOAD_PDF": "Download PDF",
+    "DOWNLOAD_EXCEL": "Download Excel",
     "SELECT_WORKERS_DESCRIPTION": "Search and select workers to assign to this reservation",
     "SELECTED_WORKERS": "Selected Workers",
     "NO_WORKERS_SELECTED": "No workers selected",
@@ -699,5 +700,6 @@
     "ALL_RESERVATIONS": "All reservations",
     "GENERATING": "Generating",
     "NO_RESERVATIONS_FOR_THIS_DAY": "No reservations for this day",
-    "REPORT_PDF_FAILED": "Failed to generate the PDF report"
+    "REPORT_PDF_FAILED": "Failed to generate the PDF report",
+    "REPORT_EXCEL_FAILED": "Failed to generate the Excel file"
 }
