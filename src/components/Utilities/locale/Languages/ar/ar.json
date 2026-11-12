@@ -390,6 +390,8 @@
     "REMAIN_WORKERS": "عدد العمال المتبقين",
     "RESERVE_WORKERS": "العمال الاحتياطي",
     "REMAIN_RESERVE_WORKERS": "باقي العمال الاحتياطي",
+    "REMAIN_RECALCULATED_HINT": "يتم حسابه تلقائياً ({{count}} محجوزين حالياً)",
+    "CANNOT_BE_LESS_THAN_BOOKED": "لا يمكن أن يكون أقل من {{count}} عامل محجوزين بالفعل",
     "VIEW_PAYEMNTS": "عرض الدفعات",
     "RESERVATION_CONFIRMED_SUCCESSFULLY" : "تم تاكيد الحجز بنجاح",
     "PAYMENTS": "الدفعات",

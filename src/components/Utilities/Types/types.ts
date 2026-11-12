@@ -873,21 +873,19 @@ export type workerManagementResponseProps = {
   creationDate?: string;
 };
 
+// Remain counts are derived by the API from the base counts minus what reservations
+// already booked, so they are never sent on edit.
 export type workerManagementEditProps = {
   id: string | number;
   availableNoWorkers: number;
-  remainNoOfWorkers: number;
   reserveNoOfWorkers?: number | null;
-  remainReserveNoOfWorkers?: number | null;
   notes?: string;
 };
 
 export type workerManagementGroupEditProps = {
   ids: (string | number)[];
   availableNoWorkers: number;
-  remainNoOfWorkers: number;
   reserveNoOfWorkers?: number | null;
-  remainReserveNoOfWorkers?: number | null;
   notes?: string;
 };
 

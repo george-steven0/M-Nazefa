@@ -10,11 +10,11 @@ import type {
 } from "../../../components/Utilities/Types/types";
 import { useEditWorkerManagementByListIdMutation } from "../../../components/APIs/WorkerManagement/WORKER_MANAGEMENT_QUERY";
 
+// Remain counts are not part of the form: the API recalculates them per day from
+// the base counts minus the workers that day's reservations already booked.
 type GroupEditFormValues = {
   availableNoWorkers?: number;
-  remainNoOfWorkers?: number;
   reserveNoOfWorkers?: number | null;
-  remainReserveNoOfWorkers?: number | null;
   notes?: string;
 };
 
@@ -42,9 +42,7 @@ export default function GroupEditWorkerManagementForm({
   } = useForm<GroupEditFormValues>({
     defaultValues: {
       availableNoWorkers: undefined,
-      remainNoOfWorkers: undefined,
       reserveNoOfWorkers: undefined,
-      remainReserveNoOfWorkers: undefined,
       notes: "",
     },
   });
@@ -54,9 +52,7 @@ export default function GroupEditWorkerManagementForm({
     if (open) {
       reset({
         availableNoWorkers: undefined,
-        remainNoOfWorkers: undefined,
         reserveNoOfWorkers: undefined,
-        remainReserveNoOfWorkers: undefined,
         notes: "",
       });
     }
@@ -73,9 +69,7 @@ export default function GroupEditWorkerManagementForm({
     const payload: workerManagementGroupEditProps = {
       ids,
       availableNoWorkers: Number(values.availableNoWorkers) || 0,
-      remainNoOfWorkers: Number(values.remainNoOfWorkers) || 0,
       reserveNoOfWorkers: values.reserveNoOfWorkers ?? null,
-      remainReserveNoOfWorkers: values.remainReserveNoOfWorkers ?? null,
       notes: values.notes,
     };
 
@@ -131,32 +125,6 @@ export default function GroupEditWorkerManagementForm({
             )}
           </div>
 
-          {/* Remaining workers */}
-          <div>
-            <label>{t("REMAIN_WORKERS")}</label>
-            <Controller
-              name="remainNoOfWorkers"
-              control={control}
-              rules={{
-                required: { value: true, message: t("REQUIRED") },
-                min: { value: 0, message: t("REQUIRED") },
-              }}
-              render={({ field }) => (
-                <InputNumber
-                  min={0}
-                  {...field}
-                  variant="filled"
-                  placeholder={t("REMAIN_WORKERS")}
-                  className="min-h-10 border-[#C4C4C4] border rounded-md placeholder:capitalize w-full"
-                  status={errors?.remainNoOfWorkers ? "error" : ""}
-                />
-              )}
-            />
-            {errors.remainNoOfWorkers?.message && (
-              <p>{errors.remainNoOfWorkers?.message}</p>
-            )}
-          </div>
-
           {/* RESERVE_WORKERS */}
           <div>
             <label>{t("RESERVE_WORKERS")}</label>
@@ -179,31 +147,6 @@ export default function GroupEditWorkerManagementForm({
             />
             {errors.reserveNoOfWorkers?.message && (
               <p>{errors.reserveNoOfWorkers?.message}</p>
-            )}
-          </div>
-
-          {/* REMAIN_RESERVE_WORKERS */}
-          <div>
-            <label>{t("REMAIN_RESERVE_WORKERS")}</label>
-            <Controller
-              name="remainReserveNoOfWorkers"
-              control={control}
-              rules={{
-                min: { value: 0, message: t("REQUIRED") },
-              }}
-              render={({ field }) => (
-                <InputNumber
-                  min={0}
-                  {...field}
-                  variant="filled"
-                  placeholder={t("REMAIN_RESERVE_WORKERS")}
-                  className="min-h-10 border-[#C4C4C4] border rounded-md placeholder:capitalize w-full"
-                  status={errors?.remainReserveNoOfWorkers ? "error" : ""}
-                />
-              )}
-            />
-            {errors.remainReserveNoOfWorkers?.message && (
-              <p>{errors.remainReserveNoOfWorkers?.message}</p>
             )}
           </div>
 

@@ -390,6 +390,8 @@
     "REMAIN_WORKERS": "Remain workers",
     "RESERVE_WORKERS": "Reserve workers",
     "REMAIN_RESERVE_WORKERS": "Remain reserve workers",
+    "REMAIN_RECALCULATED_HINT": "Calculated automatically ({{count}} currently booked)",
+    "CANNOT_BE_LESS_THAN_BOOKED": "Cannot be less than the {{count}} workers already booked",
     "VIEW_PAYEMNTS": "View Payments",
     "RESERVATION_CONFIRMED_SUCCESSFULLY" : "Reservation confirm successfully",
     "PAYMENTS": "Payments",

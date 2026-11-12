@@ -11,11 +11,11 @@ import type {
 } from "../../../components/Utilities/Types/types";
 import { useEditWorkerManagementMutation } from "../../../components/APIs/WorkerManagement/WORKER_MANAGEMENT_QUERY";
 
+// Remain counts are not part of the form: the API recalculates them from the base
+// counts minus the workers reservations already booked.
 type EditFormValues = {
   availableNoWorkers: number;
-  remainNoOfWorkers: number;
   reserveNoOfWorkers?: number | null;
-  remainReserveNoOfWorkers?: number | null;
   notes?: string;
 };
 
@@ -41,9 +41,7 @@ export default function EditWorkerManagementForm({
   } = useForm<EditFormValues>({
     defaultValues: {
       availableNoWorkers: 0,
-      remainNoOfWorkers: 0,
       reserveNoOfWorkers: null,
-      remainReserveNoOfWorkers: null,
       notes: "",
     },
   });
@@ -53,13 +51,21 @@ export default function EditWorkerManagementForm({
     if (open && record) {
       reset({
         availableNoWorkers: record.availableNoWorkers ?? 0,
-        remainNoOfWorkers: record.remainNoOfWorkers ?? 0,
         reserveNoOfWorkers: record.reserveNoOfWorkers ?? null,
-        remainReserveNoOfWorkers: record.remainReserveNoOfWorkers ?? null,
         notes: record.notes ?? "",
       });
     }
   }, [open, record, reset]);
+
+  // Workers already taken by reservations; the remain counts below follow from them
+  const bookedWorkers = Math.max(
+    (record?.availableNoWorkers ?? 0) - (record?.remainNoOfWorkers ?? 0),
+    0
+  );
+  const bookedReserveWorkers = Math.max(
+    (record?.reserveNoOfWorkers ?? 0) - (record?.remainReserveNoOfWorkers ?? 0),
+    0
+  );
 
   const handleClose = () => {
     close();
@@ -72,9 +78,7 @@ export default function EditWorkerManagementForm({
     const payload: workerManagementEditProps = {
       id: record.id,
       availableNoWorkers: values.availableNoWorkers,
-      remainNoOfWorkers: values.remainNoOfWorkers,
       reserveNoOfWorkers: values.reserveNoOfWorkers ?? null,
-      remainReserveNoOfWorkers: values.remainReserveNoOfWorkers ?? null,
       notes: values.notes,
     };
 
@@ -111,7 +115,12 @@ export default function EditWorkerManagementForm({
               control={control}
               rules={{
                 required: { value: true, message: t("REQUIRED") },
-                min: { value: 0, message: t("REQUIRED") },
+                min: {
+                  value: bookedWorkers,
+                  message: t("CANNOT_BE_LESS_THAN_BOOKED", {
+                    count: bookedWorkers,
+                  }),
+                },
               }}
               render={({ field }) => (
                 <InputNumber
@@ -129,30 +138,18 @@ export default function EditWorkerManagementForm({
             )}
           </div>
 
-          {/* Remaining workers */}
+          {/* Remaining workers — read only, recalculated by the API on save */}
           <div>
             <label>{t("REMAIN_WORKERS")}</label>
-            <Controller
-              name="remainNoOfWorkers"
-              control={control}
-              rules={{
-                required: { value: true, message: t("REQUIRED") },
-                min: { value: 0, message: t("REQUIRED") },
-              }}
-              render={({ field }) => (
-                <InputNumber
-                  min={0}
-                  {...field}
-                  variant="filled"
-                  placeholder={t("REMAIN_WORKERS")}
-                  className="min-h-10 border-[#C4C4C4] border rounded-md placeholder:capitalize w-full"
-                  status={errors?.remainNoOfWorkers ? "error" : ""}
-                />
-              )}
+            <InputNumber
+              disabled
+              value={record?.remainNoOfWorkers ?? 0}
+              variant="filled"
+              className="min-h-10 border-[#C4C4C4] border rounded-md w-full"
             />
-            {errors.remainNoOfWorkers?.message && (
-              <p>{errors.remainNoOfWorkers?.message}</p>
-            )}
+            <span className="text-xs text-gray-500">
+              {t("REMAIN_RECALCULATED_HINT", { count: bookedWorkers })}
+            </span>
           </div>
 
           {/* RESERVE_WORKERS */}
@@ -162,7 +159,12 @@ export default function EditWorkerManagementForm({
               name="reserveNoOfWorkers"
               control={control}
               rules={{
-                min: { value: 0, message: t("REQUIRED") },
+                min: {
+                  value: bookedReserveWorkers,
+                  message: t("CANNOT_BE_LESS_THAN_BOOKED", {
+                    count: bookedReserveWorkers,
+                  }),
+                },
               }}
               render={({ field }) => (
                 <InputNumber
@@ -180,29 +182,18 @@ export default function EditWorkerManagementForm({
             )}
           </div>
 
-          {/* REMAIN_RESERVE_WORKERS */}
+          {/* REMAIN_RESERVE_WORKERS — read only, recalculated by the API on save */}
           <div>
             <label>{t("REMAIN_RESERVE_WORKERS")}</label>
-            <Controller
-              name="remainReserveNoOfWorkers"
-              control={control}
-              rules={{
-                min: { value: 0, message: t("REQUIRED") },
-              }}
-              render={({ field }) => (
-                <InputNumber
-                  min={0}
-                  {...field}
-                  variant="filled"
-                  placeholder={t("REMAIN_RESERVE_WORKERS")}
-                  className="min-h-10 border-[#C4C4C4] border rounded-md placeholder:capitalize w-full"
-                  status={errors?.remainReserveNoOfWorkers ? "error" : ""}
-                />
-              )}
+            <InputNumber
+              disabled
+              value={record?.remainReserveNoOfWorkers ?? 0}
+              variant="filled"
+              className="min-h-10 border-[#C4C4C4] border rounded-md w-full"
             />
-            {errors.remainReserveNoOfWorkers?.message && (
-              <p>{errors.remainReserveNoOfWorkers?.message}</p>
-            )}
+            <span className="text-xs text-gray-500">
+              {t("REMAIN_RECALCULATED_HINT", { count: bookedReserveWorkers })}
+            </span>
           </div>
 
           {/* Notes (optional) */}
