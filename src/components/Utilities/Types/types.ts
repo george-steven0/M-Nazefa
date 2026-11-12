@@ -163,6 +163,9 @@ export type clientFormPropsType = {
   lastReservationDate?: string;
   phoneNumbers: { id?: string | number; phoneNumber: string | number }[];
   email: string;
+  /** True once the customer entered the 6-digit code sent to the email; reset when the email changes */
+  isEmailVerified?: boolean;
+  emailVerifiedAt?: string | null;
   generalNotes: string;
   isActive?: boolean;
   CustomeTypeId?: string | number;

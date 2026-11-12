@@ -146,6 +146,33 @@ const clients = API.injectEndpoints({
       ],
     }),
 
+    // Email verification: send a 6-digit code to the customer's email / enter the code they received
+    sendEmailVerificationCode: build.mutation<
+      SingleAPIResponse<string>,
+      { customerId: string | number }
+    >({
+      query: ({ customerId }) => ({
+        url: `/Customer/SendEmailVerificationCode`,
+        method: "POST",
+        headers: { customerId: String(customerId) },
+      }),
+    }),
+
+    verifyCustomerEmail: build.mutation<
+      SingleAPIResponse<string>,
+      { customerId: string | number; code: string }
+    >({
+      query: ({ customerId, code }) => ({
+        url: `/Customer/VerifyEmail`,
+        method: "POST",
+        body: { customerId: Number(customerId), code },
+      }),
+      invalidatesTags: (_res, _err, { customerId }) => [
+        { type: "clients", id: customerId },
+        { type: "clients", id: "LIST" },
+      ],
+    }),
+
     resetCustomerAccountPassword: build.mutation<
       SingleAPIResponse<customerAccountPropsType>,
       { customerId: string | number }
@@ -172,4 +199,6 @@ export const {
   useDeleteCustomerMutation,
   useGenerateCustomerAccountMutation,
   useResetCustomerAccountPasswordMutation,
+  useSendEmailVerificationCodeMutation,
+  useVerifyCustomerEmailMutation,
 } = clients;

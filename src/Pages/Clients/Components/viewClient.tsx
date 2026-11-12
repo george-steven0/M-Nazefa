@@ -36,6 +36,7 @@ import { LuBath, LuBedDouble, LuSofa } from "react-icons/lu";
 import { TbToolsKitchen2 } from "react-icons/tb";
 import { IoArrowBackOutline } from "react-icons/io5";
 import { AiOutlineUser } from "react-icons/ai";
+import EmailVerification from "./emailVerification";
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 const NA = ({ label }: { label?: string }) => (
@@ -337,12 +338,22 @@ const ViewClient = () => {
                 label={t("EMAIL")}
                 value={
                   customer?.email ? (
-                    <a
-                      href={`mailto:${customer.email}`}
-                      className="text-[#094769] hover:underline"
-                    >
-                      {customer.email}
-                    </a>
+                    <span className="flex flex-col items-start gap-1.5">
+                      <a
+                        href={`mailto:${customer.email}`}
+                        className="text-[#094769] hover:underline"
+                      >
+                        {customer.email}
+                      </a>
+                      {id && (
+                        <EmailVerification
+                          customerId={id}
+                          email={customer.email}
+                          isEmailVerified={customer.isEmailVerified}
+                          emailVerifiedAt={customer.emailVerifiedAt}
+                        />
+                      )}
+                    </span>
                   ) : (
                     <NA />
                   )
