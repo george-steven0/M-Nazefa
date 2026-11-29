@@ -566,6 +566,99 @@ export type workersFormProps = {
   nationalId: string;
   isMale: boolean | string | undefined;
   isWorker?: boolean | string | undefined;
+  /** اليومية: null/undefined means she is paid the default rate in the payroll settings */
+  dailyRate?: number | null;
+};
+
+/* ── Worker payroll (جدول القبض) ───────────────────────────────────────── */
+export type payrollSettingsProps = {
+  dailyRate: number;
+  transportAllowancePerDay: number;
+  modifiedDate?: string | null;
+};
+
+export type workerLeaveType = "Leave" | "SickLeave" | "Absence";
+export type workerDutyType = "Supervision" | "OfficeCleaning";
+
+export type workerPayrollDayProps = {
+  date: string;
+  dayName?: string | null;
+  /** On a reservation or on duty — this is what pays */
+  worked: boolean;
+  reservationsCount: number;
+  duty?: workerDutyType | null;
+  leaveType?: workerLeaveType | null;
+};
+
+export type workerPayrollRowProps = {
+  workerId: number;
+  workerName?: string | null;
+  dailyRate: number;
+  hasOwnRate: boolean;
+  days: workerPayrollDayProps[];
+  daysWorked: number;
+  totalSalary: number;
+  bonus: number;
+  deduction: number;
+  transportAmount: number;
+  hasOwnTransport: boolean;
+  netSalary: number;
+  notes?: string | null;
+  leaveDays: number;
+};
+
+export type workerDutyDayProps = {
+  date: string;
+  dayName?: string | null;
+  supervision: string[];
+  officeCleaning: string[];
+};
+
+export type workerPayrollWeekProps = {
+  weekStart: string;
+  weekEnd: string;
+  defaultDailyRate: number;
+  transportAllowancePerDay: number;
+  days: workerPayrollDayProps[];
+  workers: workerPayrollRowProps[];
+  duties: workerDutyDayProps[];
+  workingWorkersCount: number;
+  totalDaysWorked: number;
+  totalSalaries: number;
+  totalBonus: number;
+  totalDeduction: number;
+  totalTransport: number;
+  totalNet: number;
+  /** Workers per day, keyed by yyyy-MM-dd */
+  workersPerDay: Record<string, number>;
+};
+
+export type saveWorkerWeeklyAdjustmentProps = {
+  workerId: number;
+  bonus: number;
+  deduction: number;
+  /** null lets the API work transport out from the days worked */
+  transportAmount?: number | null;
+  notes?: string | null;
+};
+
+export type saveWorkerPayrollWeekProps = {
+  weekStart: string;
+  workers: saveWorkerWeeklyAdjustmentProps[];
+};
+
+export type saveWorkerLeaveProps = {
+  workerId: number;
+  date: string;
+  type?: workerLeaveType;
+  notes?: string | null;
+};
+
+export type saveWorkerDailyDutyProps = {
+  date: string;
+  duty: workerDutyType;
+  workerIds: number[];
+  notes?: string | null;
 };
 
 export type assignWorkerFormProps = {
@@ -659,6 +752,106 @@ export type packageToolItem = {
   id: number | string;
   name: string;
   arName?: string;
+  /** How many are needed whatever the crew size */
+  quantity?: number;
+  /** How many more are needed for each worker on the job */
+  quantityPerWorker?: number;
+};
+
+/* ── Store requests (طلب مخزن) ─────────────────────────────────────────── */
+export type storeRequestStatus = "Pending" | "Issued" | "Returned";
+
+export type storeRequestItemProps = {
+  toolId: number;
+  toolName?: string | null;
+  /** Tools | Supplies | Machines */
+  toolType?: string | null;
+  requiredQuantity: number;
+  issuedQuantity: number;
+  returnedQuantity: number;
+  /** تلفيات */
+  damagedQuantity: number;
+  /** مفقودات */
+  lostQuantity: number;
+  notes?: string | null;
+  /** The packages no longer ask for it, but it was handed out before */
+  offList: boolean;
+};
+
+export type storeRequestProps = {
+  reservationId: number;
+  reservationDate: string;
+  customerName?: string | null;
+  serviceType?: string | null;
+  extras?: string | null;
+  workersCount: number;
+  /** False means nothing has been recorded for this reservation yet */
+  exists: boolean;
+  receiverName?: string | null;
+  status?: storeRequestStatus | null;
+  customerKeepsTools: boolean;
+  notes?: string | null;
+  issuedAt?: string | null;
+  supplies: storeRequestItemProps[];
+  tools: storeRequestItemProps[];
+  machines: storeRequestItemProps[];
+  totalRequired: number;
+  totalIssued: number;
+  totalReturned: number;
+  totalDamaged: number;
+  totalLost: number;
+};
+
+export type storeDayRequestProps = {
+  reservationId: number;
+  reservationDate: string;
+  time?: string | null;
+  customerName?: string | null;
+  serviceType?: string | null;
+  extras?: string | null;
+  workersCount: number;
+  exists: boolean;
+  status?: storeRequestStatus | null;
+  receiverName?: string | null;
+  customerKeepsTools: boolean;
+  totalRequired: number;
+  totalIssued: number;
+  totalReturned: number;
+  totalDamaged: number;
+  totalLost: number;
+  /** The booked packages carry no items, so there is nothing to hand out */
+  hasNoToolsConfigured: boolean;
+};
+
+export type storeDayProps = {
+  date: string;
+  dayName?: string | null;
+  requests: storeDayRequestProps[];
+  reservationsCount: number;
+  issuedCount: number;
+  returnedCount: number;
+  pendingCount: number;
+  totalDamaged: number;
+  totalLost: number;
+  withoutToolsCount: number;
+};
+
+export type saveStoreRequestItemProps = {
+  toolId: number;
+  issuedQuantity: number;
+  returnedQuantity: number;
+  damagedQuantity: number;
+  lostQuantity: number;
+  notes?: string | null;
+};
+
+export type saveStoreRequestProps = {
+  reservationId: number;
+  receiverName?: string | null;
+  status?: storeRequestStatus;
+  customerKeepsTools: boolean;
+  notes?: string | null;
+  items: saveStoreRequestItemProps[];
 };
 
 export type cleaningAreaServiceProps = {
@@ -1059,5 +1252,77 @@ export type dailyCollectionsReportProps = {
 export type dailyCollectionsFilterParams = {
   dateFilter?: string;
   status?: collectionStatus;
+  searchKey?: string;
+};
+
+/* ── Revenue report (تقرير الإيرادات) ─────────────────────────────────── */
+export type revenueReservationProps = {
+  /** الكود */
+  reservationId: number;
+  reservationDate: string;
+  /** الساعة */
+  time?: string | null;
+  customerId: number;
+  customerName?: string | null;
+  /** نوع الخدمة */
+  serviceType?: string | null;
+  discountAmount: number;
+  /** How the discount was entered: "3%" or "150"; null when there is none */
+  discountLabel?: string | null;
+  /** رسوم الخدمه */
+  serviceFee: number;
+  /** اضافه: extras other than dry clean */
+  extras?: string | null;
+  /** دراي كلين */
+  dryClean?: string | null;
+  /** عدد الوحدات */
+  units: number;
+  workers: string[];
+  /** التحصيلات: paid in cash */
+  collected: number;
+  /** التحويلات: paid by bank or wallet */
+  transferred: number;
+  paid: number;
+  remaining: number;
+  notes?: string | null;
+  /** عملاء التثبيت */
+  isContract: boolean;
+  /** Whoever registered the payments */
+  collectors: string[];
+};
+
+export type revenueDayProps = {
+  date: string;
+  dayName?: string | null;
+  regular: revenueReservationProps[];
+  contract: revenueReservationProps[];
+  reservationsCount: number;
+  serviceFees: number;
+  collected: number;
+  transferred: number;
+  paid: number;
+  discount: number;
+  remaining: number;
+  collectors: string[];
+};
+
+export type revenueReportProps = {
+  fromDate: string;
+  toDate: string;
+  /** Days in the range that actually have reservations */
+  daysCount: number;
+  reservationsCount: number;
+  totalServiceFees: number;
+  totalCollected: number;
+  totalTransferred: number;
+  totalPaid: number;
+  totalDiscount: number;
+  totalRemaining: number;
+  days: revenueDayProps[];
+};
+
+export type revenueFilterParams = {
+  fromDate?: string;
+  toDate?: string;
   searchKey?: string;
 };

@@ -124,6 +124,8 @@ export const API = createApi({
     "workerManagement",
     "tools",
     "customerWallet",
+    "workerPayroll",
+    "storeRequests",
   ],
   endpoints: () => ({}),
 });

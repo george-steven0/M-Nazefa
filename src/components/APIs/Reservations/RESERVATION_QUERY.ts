@@ -6,6 +6,8 @@ import type {
   dailyCollectionsReportProps,
   dailyReportFilterParams,
   dailyReservationReportProps,
+  revenueFilterParams,
+  revenueReportProps,
   holdReservationProps,
   reservationDetailsData,
   reservationFormProps,
@@ -32,6 +34,14 @@ const buildReportHeaders = (params?: dailyReportFilterParams) => ({
 const buildCollectionsHeaders = (params?: dailyCollectionsFilterParams) => ({
   ...(params?.dateFilter ? { dateFilter: params.dateFilter } : {}),
   ...(params?.status ? { status: params.status } : {}),
+  ...(params?.searchKey ? { searchKey: params.searchKey } : {}),
+});
+
+// The revenue report takes a range; "fromDate"/"toDate" rather than "date" for the same reason
+// as above — a header called "Date" is dropped by the browser.
+const buildRevenueHeaders = (params?: revenueFilterParams) => ({
+  ...(params?.fromDate ? { fromDate: params.fromDate } : {}),
+  ...(params?.toDate ? { toDate: params.toDate } : {}),
   ...(params?.searchKey ? { searchKey: params.searchKey } : {}),
 });
 
@@ -218,6 +228,45 @@ const reservationQuery = API.injectEndpoints({
       }),
     }),
 
+    // Revenue report (تقرير الإيرادات): a date range, one block per day
+    getReservationDailyRevenueReport: builder.query<
+      SingleAPIResponse<revenueReportProps>,
+      revenueFilterParams | void
+    >({
+      query: (params) => ({
+        url: "/Reservation/GetReservationDailyRevenueReport",
+        method: "GET",
+        headers: buildRevenueHeaders(params ?? undefined),
+      }),
+      providesTags: ["reservations"],
+    }),
+
+    getReservationDailyRevenueReportPdf: builder.query<
+      Blob,
+      revenueFilterParams | void
+    >({
+      query: (params) => ({
+        url: "/Reservation/GetReservationDailyRevenueReportPdf",
+        method: "GET",
+        headers: buildRevenueHeaders(params ?? undefined),
+        responseHandler: (response: Response) => response.blob(),
+        cache: "no-cache",
+      }),
+    }),
+
+    getReservationDailyRevenueReportExcel: builder.query<
+      Blob,
+      revenueFilterParams | void
+    >({
+      query: (params) => ({
+        url: "/Reservation/GetReservationDailyRevenueReportExcel",
+        method: "GET",
+        headers: buildRevenueHeaders(params ?? undefined),
+        responseHandler: (response: Response) => response.blob(),
+        cache: "no-cache",
+      }),
+    }),
+
     getDailyReservationReportPdf: builder.query<
       Blob,
       dailyReportFilterParams | void
@@ -249,4 +298,7 @@ export const {
   useLazyGetDailyReservationReportPdfQuery,
   useLazyGetReservationDailyCollectionsReportPdfQuery,
   useLazyGetReservationDailyCollectionsReportExcelQuery,
+  useGetReservationDailyRevenueReportQuery,
+  useLazyGetReservationDailyRevenueReportPdfQuery,
+  useLazyGetReservationDailyRevenueReportExcelQuery,
 } = reservationQuery;

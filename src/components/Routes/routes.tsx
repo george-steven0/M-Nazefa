@@ -49,6 +49,9 @@ import PayemntsDetails from "../../Pages/Reservations/Components/payemntsDeatils
 import CalendarPage from "../../Pages/Calendar/calendar";
 import Reports from "../../Pages/Reports/reports";
 import CollectionsReport from "../../Pages/Reports/collectionsReport";
+import RevenueReport from "../../Pages/Reports/revenueReport";
+import WorkerPayroll from "../../Pages/WorkerPayroll/workerPayroll";
+import StoreRequests from "../../Pages/Store/storeRequests";
 import CustomerWallet from "../../Pages/CustomerWallet/customerWallet";
 
 export const routes = createBrowserRouter([
@@ -358,6 +361,27 @@ export const routes = createBrowserRouter([
             element: <CollectionsReport />,
             handle: {
               permission: PERMISSIONS.VIEW_REPORTS,
+            },
+          },
+          {
+            path: "revenue-report",
+            element: <RevenueReport />,
+            handle: {
+              permission: PERMISSIONS.VIEW_REPORTS,
+            },
+          },
+          {
+            path: "worker-payroll",
+            element: <WorkerPayroll />,
+            handle: {
+              permission: PERMISSIONS.VIEW_WORKERS,
+            },
+          },
+          {
+            path: "store-requests",
+            element: <StoreRequests />,
+            handle: {
+              permission: PERMISSIONS.VIEW_TOOL,
             },
           },
 

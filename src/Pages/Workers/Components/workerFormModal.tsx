@@ -1,4 +1,4 @@
-import { Modal, Button, Input, Select, Radio } from "antd";
+import { Modal, Button, Input, InputNumber, Select, Radio } from "antd";
 import { useEffect } from "react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -26,6 +26,8 @@ type WorkerFormValues = {
   nationalId: string;
   isMale: string | undefined;
   isWorker: string | undefined;
+  /** اليومية: empty means she is paid the default rate in the payroll settings */
+  dailyRate: number | null;
   phoneNumbers: { number: string }[];
 };
 
@@ -43,6 +45,7 @@ const WorkerFormModal = ({ open, close, data }: WorkerFormModalProps) => {
     nationalId: data?.nationalId || "",
     isMale: data?.isMale !== undefined ? String(data?.isMale) : undefined,
     isWorker: data?.isWorker !== undefined ? String(data?.isWorker) : undefined,
+    dailyRate: data?.dailyRate ?? null,
     phoneNumbers:
       data?.phoneNumbers && data.phoneNumbers.length > 0
         ? data.phoneNumbers.map((number) => ({ number }))
@@ -83,6 +86,8 @@ const WorkerFormModal = ({ open, close, data }: WorkerFormModalProps) => {
       nationalId: formData.nationalId,
       isMale: formData.isMale === "true",
       isWorker: formData.isWorker === "true",
+      // Left empty on purpose: the payroll settings' default rate applies
+      dailyRate: formData.dailyRate ?? null,
       phoneNumbers,
     };
 
@@ -251,6 +256,29 @@ const WorkerFormModal = ({ open, close, data }: WorkerFormModalProps) => {
                 {errors.isWorker.message}
               </p>
             )}
+          </div>
+
+          {/* Daily rate (اليومية) */}
+          <div className="col-span-full md:col-span-1">
+            <label className="block mb-1 font-medium capitalize">
+              {t("WORKER_DAILY_RATE")}
+            </label>
+            <Controller
+              name="dailyRate"
+              control={control}
+              rules={{ min: { value: 0, message: t("ONLY_NUMBER") } }}
+              render={({ field }) => (
+                <InputNumber
+                  {...field}
+                  min={0}
+                  variant="filled"
+                  status={errors.dailyRate ? "error" : ""}
+                  placeholder={t("WORKER_DAILY_RATE_DEFAULT")}
+                  className="w-full"
+                />
+              )}
+            />
+            <p className="text-xs text-gray-400 mt-1">{t("WORKER_DAILY_RATE_HINT")}</p>
           </div>
 
           {/* National ID */}

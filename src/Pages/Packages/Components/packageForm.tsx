@@ -1,12 +1,13 @@
 import { BiPlus, BiTrash } from "react-icons/bi";
 import { useTranslation } from "react-i18next";
 import Title from "../../../components/Common/Title/title";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import ImgCrop from "antd-img-crop";
 import {
   Button,
   Image,
   Input,
+  InputNumber,
   Select,
   Skeleton,
   Upload,
@@ -298,6 +299,68 @@ export default function PackageForm() {
     control,
   });
 
+  // ── Item quantities (كميات الأدوات) ──────────────────────────────────────
+  // The three selects say which items the package carries; these say how many of each.
+  const selectedToolIds = useWatch({ control, name: "ToolIds" }) ?? [];
+  const selectedSupplyIds = useWatch({ control, name: "SupplyIds" }) ?? [];
+  const selectedMachineIds = useWatch({ control, name: "MachineIds" }) ?? [];
+
+  const [toolQuantities, setToolQuantities] = useState<
+    Record<string, { quantity: number; quantityPerWorker: number }>
+  >({});
+
+  // Seed from the package being edited; an item with nothing stored counts as one
+  useEffect(() => {
+    const stored = [
+      ...(packageById?.data?.tools ?? []),
+      ...(packageById?.data?.supplies ?? []),
+      ...(packageById?.data?.machines ?? []),
+    ];
+    if (stored.length === 0) return;
+    setToolQuantities(
+      Object.fromEntries(
+        stored.map((item) => [
+          String(item.id),
+          {
+            quantity: item.quantity ?? 1,
+            quantityPerWorker: item.quantityPerWorker ?? 0,
+          },
+        ]),
+      ),
+    );
+  }, [packageById?.data?.id]);
+
+  const quantityOf = (toolId: string | number) =>
+    toolQuantities[String(toolId)] ?? { quantity: 1, quantityPerWorker: 0 };
+
+  const setQuantityOf = (
+    toolId: string | number,
+    patch: Partial<{ quantity: number; quantityPerWorker: number }>,
+  ) =>
+    setToolQuantities((current) => ({
+      ...current,
+      [String(toolId)]: { ...quantityOf(toolId), ...patch },
+    }));
+
+  /** Every selected item with its label, so the quantity rows can be rendered. */
+  const selectedItems = [
+    ...selectedToolIds.map((id) => ({
+      id,
+      label: toolsDDL?.data?.find((tool) => String(tool.id) === String(id)),
+      group: t("TOOLS"),
+    })),
+    ...selectedSupplyIds.map((id) => ({
+      id,
+      label: suppliesDDL?.data?.find((tool) => String(tool.id) === String(id)),
+      group: t("SUPPLIES"),
+    })),
+    ...selectedMachineIds.map((id) => ({
+      id,
+      label: machinesDDL?.data?.find((tool) => String(tool.id) === String(id)),
+      group: t("MACHINES"),
+    })),
+  ];
+
   const addMoreRules = () => {
     rulesAppend({ value: "" });
   };
@@ -317,6 +380,12 @@ export default function PackageForm() {
     const payload = {
       ...data,
       Rules: data.Rules?.map((item) => item.value),
+      // Quantities of the items the package carries; the API treats a missing one as 1
+      ToolQuantities: selectedItems.map((item) => ({
+        ToolId: item.id,
+        Quantity: quantityOf(item.id).quantity,
+        QuantityPerWorker: quantityOf(item.id).quantityPerWorker,
+      })),
     };
 
     Object.entries(payload).forEach(([key, value]) => {
@@ -1115,6 +1184,63 @@ export default function PackageForm() {
                   )}
                 />
               </div>
+
+              {/* How many of each selected item the package needs */}
+              {selectedItems.length > 0 && (
+                <div className="col-span-full">
+                  <label className="capitalize font-medium">
+                    {t("PACKAGE_TOOL_QUANTITIES")}
+                  </label>
+                  <p className="text-xs text-gray-400 mb-2">
+                    {t("PACKAGE_TOOL_QUANTITIES_HINT")}
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {selectedItems.map((item) => (
+                      <div
+                        key={`${item.group}-${item.id}`}
+                        className="flex items-center justify-between gap-3 rounded-lg border border-[#C4C4C4] px-3 py-2"
+                      >
+                        <div className="flex flex-col leading-tight min-w-0">
+                          <span className="truncate font-medium">
+                            {(lang === "ar"
+                              ? item.label?.arName || item.label?.name
+                              : item.label?.name) ?? `#${item.id}`}
+                          </span>
+                          <span className="text-[11px] text-gray-400">{item.group}</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-col">
+                            <span className="text-[11px] text-gray-400">
+                              {t("PACKAGE_TOOL_QUANTITY")}
+                            </span>
+                            <InputNumber
+                              min={0}
+                              value={quantityOf(item.id).quantity}
+                              onChange={(value) =>
+                                setQuantityOf(item.id, { quantity: value ?? 0 })
+                              }
+                              className="w-[80px]"
+                            />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="text-[11px] text-gray-400">
+                              {t("PACKAGE_TOOL_QUANTITY_PER_WORKER")}
+                            </span>
+                            <InputNumber
+                              min={0}
+                              value={quantityOf(item.id).quantityPerWorker}
+                              onChange={(value) =>
+                                setQuantityOf(item.id, { quantityPerWorker: value ?? 0 })
+                              }
+                              className="w-[80px]"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="col-span-full [&>div>input]:border-[#C4C4C4] [&>div>input]:py-2">
                 <div className="flex items-center gap-2 mb-1">
