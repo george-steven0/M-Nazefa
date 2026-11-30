@@ -401,15 +401,6 @@ const AddEmployee = () => {
                     value: true,
                     message: t("REQUIRED"),
                   },
-                  minLength: {
-                    value: 8,
-                    message: t("MIN_LENGTH", { length: 8 }),
-                  },
-                  pattern: {
-                    value:
-                      /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>])/,
-                    message: t("PASSWORD_PATTERN_MESSAGE"),
-                  },
                 }}
                 render={({ field }) => (
                   <Input.Password

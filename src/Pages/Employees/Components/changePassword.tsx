@@ -94,15 +94,6 @@ const ChangePassword = ({
                     value: true,
                     message: t("REQUIRED"),
                   },
-                  minLength: {
-                    value: 8,
-                    message: t("MIN_LENGTH", { length: 8 }),
-                  },
-
-                  maxLength: {
-                    value: 22,
-                    message: t("MAX_LENGTH", { length: 22 }),
-                  },
                 }}
                 render={({ field }) => (
                   <Input.Password

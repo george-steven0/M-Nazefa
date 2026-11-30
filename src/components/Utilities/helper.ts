@@ -74,12 +74,16 @@ export const handleApiError = (
 ): void => {
   const err = error as APIErrorProps;
   const validationErrors = err?.data?.validationErrors;
+  // Service endpoints (ServiceResult) send their messages in `errorMessages`
+  const errorMessages = err?.data?.errorMessages;
 
   if (validationErrors && validationErrors.length > 0) {
     const messages = err?.data?.errorMessage?.length
       ? err.data.errorMessage.join("\n")
       : validationErrors.join("\n");
     toast.error(messages);
+  } else if (errorMessages && errorMessages.length > 0) {
+    toast.error(errorMessages.join("\n"));
   } else {
     toast.error(fallbackMessage);
   }
