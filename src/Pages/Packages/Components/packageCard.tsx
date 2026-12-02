@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import packageIcon from "../../../assets/imgs/packageIconDark.svg";
-import { ConfigProvider, Dropdown, Popconfirm, Switch } from "antd";
+import { ConfigProvider, Dropdown, Popconfirm, Switch, Tag } from "antd";
 import type {
   APIErrorProps,
   packageCard,
@@ -190,6 +190,19 @@ const PackageCard = ({ id, data }: packageCardProps) => {
           <p className="capitalize text-lg text-mainColor font-semibold">
             {title || arTitle ? (lang === "ar" ? arTitle : title) : t("NA")}
           </p>
+        </div>
+
+        {/* Where the package is offered */}
+        <div className="flex flex-wrap gap-1">
+          {data.showInApp !== false && (
+            <Tag color="blue">{t("PACKAGE_SHOW_IN_APP")}</Tag>
+          )}
+          {data.showInDashboard !== false && (
+            <Tag color="purple">{t("PACKAGE_SHOW_IN_DASHBOARD")}</Tag>
+          )}
+          {data.showInApp === false && data.showInDashboard === false && (
+            <Tag color="default">{t("PACKAGE_HIDDEN_EVERYWHERE")}</Tag>
+          )}
         </div>
 
         <div className="card-toggle-btn">

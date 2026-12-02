@@ -327,6 +327,25 @@ const ReservationDetails = () => {
                 >
                   {renderValue(reservation?.apartmentClosingPeriod)}
                 </Descriptions.Item>
+                <Descriptions.Item label={t("UNIT_DETAILS")} span={3}>
+                  {reservation?.unitAnswers?.length
+                    ? reservation.unitAnswers
+                        .map((a) => (lang === "ar" ? a.arName || a.name : a.name))
+                        .join(" › ")
+                    : t("NA")}
+                </Descriptions.Item>
+                {reservation?.extraTools?.length ? (
+                  <Descriptions.Item label={t("RESERVATION_EXTRA_TOOLS")} span={3}>
+                    {reservation.extraTools
+                      .map(
+                        (line) =>
+                          `${line.quantity} × ${
+                            (lang === "ar" ? line.arName || line.name : line.name) ?? ""
+                          }${line.price ? ` (${line.price} ${t("EGP")})` : ""}`,
+                      )
+                      .join("، ")}
+                  </Descriptions.Item>
+                ) : null}
               </Descriptions>
             </Card>
           </div>

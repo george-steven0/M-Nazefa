@@ -37,6 +37,7 @@ import Memberships from "../../Pages/Membership/memberShip";
 import PackageForm from "../../Pages/Packages/Components/packageForm";
 import PackageTypes from "../../Pages/PackageTypes/packageTypes";
 import Tools from "../../Pages/Tools/tools";
+import UnitScenarios from "../../Pages/UnitScenarios/unitScenarios";
 import CLeaningArea from "../../Pages/CleaningArea/cleaningArea";
 import CleaningAreaService from "../../Pages/CleaningAreaService/cleaningAreaService";
 import ReservationForm from "../../Pages/Reservations/Components/reservationForm";
@@ -270,6 +271,15 @@ export const routes = createBrowserRouter([
             element: <PackageTypes />,
             handle: {
               permission: PERMISSIONS.VIEW_PACKAGE_TYPE,
+            },
+          },
+
+          // Unit details tree (filters the packages of a reservation)
+          {
+            path: "unit_scenarios",
+            element: <UnitScenarios />,
+            handle: {
+              permission: PERMISSIONS.EDIT_PACKAGE_TYPE,
             },
           },
 

@@ -39,6 +39,13 @@ function PackageSummaryRow({
     name: `addReservationPackagesDtos.${index}.reservationPackageExtraServices` as const,
   });
 
+  // The amount the reservation will send: the package price, or the unit-scenario /
+  // staff-typed price when the unit details set one
+  const packageAmount = useWatch({
+    control,
+    name: `addReservationPackagesDtos.${index}.packageAmount` as const,
+  });
+
   const { data: packageById, isLoading: packageLoading } =
     useGetPackageByIdQuery(
       packageId ? { id: packageId.toString() } : skipToken,
@@ -59,7 +66,10 @@ function PackageSummaryRow({
   let priceAfterDiscount = 0;
 
   if (pkg) {
-    basePrice = Number(pkg.price) || 0;
+    basePrice =
+      packageAmount !== "" && packageAmount != null
+        ? Number(packageAmount) || 0
+        : Number(pkg.price) || 0;
     discount = Number(pkg.discount) || 0;
     const rawIsPercentage: unknown =
       pkg.isPercentage ?? (pkg as { IsPercentage?: unknown }).IsPercentage;
@@ -255,6 +265,13 @@ export default function ReservationSummary({
 
   const discountType = useWatch({ control, name: "discountType" });
   const discountValueRaw = useWatch({ control, name: "discountValue" });
+  const extraTools = useWatch({ control, name: "extraTools" });
+
+  // Tools / supplies added while booking: each line's price is for the whole line
+  const extraToolsTotal = (extraTools ?? []).reduce(
+    (sum, line) => sum + (Number(line?.price) || 0),
+    0,
+  );
 
   const handleUpdateRow = useCallback(
     (index: number, data: { total: number; workers: number }) => {
@@ -291,7 +308,7 @@ export default function ReservationSummary({
 
   // Transportation is charged per worker: total workers × fee
   const transportationTotal = totalWorkers * transportationFee;
-  const grandTotal = packagesTotal + transportationTotal;
+  const grandTotal = packagesTotal + transportationTotal + extraToolsTotal;
 
   // Preview of the reservation discount (same rule as the backend, which recalculates it)
   const discountValue = Number(discountValueRaw) || 0;
@@ -345,6 +362,18 @@ export default function ReservationSummary({
               </span>
               <span className="text-gray-700">
                 + {transportationTotal.toLocaleString()} {t("EGP")}
+              </span>
+            </div>
+          )}
+
+          {/* Tools / supplies added while booking */}
+          {extraToolsTotal > 0 && (
+            <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+              <span className="font-medium capitalize text-[#1D1B1B]">
+                {t("RESERVATION_EXTRA_TOOLS")}
+              </span>
+              <span className="text-gray-700">
+                + {extraToolsTotal.toLocaleString()} {t("EGP")}
               </span>
             </div>
           )}

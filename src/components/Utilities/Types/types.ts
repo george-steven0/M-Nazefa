@@ -273,6 +273,10 @@ export type packageFormProps = {
   NumberofRooms: string;
   NumberofWorkers: string;
   Price?: string;
+  /** Offered to customers in the mobile application */
+  ShowInApp?: boolean;
+  /** Offered to staff in the dashboard reservation form */
+  ShowInDashboard?: boolean;
   CleaningAreaDetails: {
     CleaningAreaId: string;
     ArName: string;
@@ -288,10 +292,13 @@ export type packageFormProps = {
     CleaningAreaServiceIds?: (string | number)[];
   }[];
   ExtraServices: {
+    Id?: string | number;
     ArName: string;
     Name: string;
     Price: string | number;
     numberOfWorkers: string | number;
+    /** Tools / supplies / machines the extra service brings when booked */
+    Tools?: extraToolLine[];
   }[];
   // TransportationFees: { Fee: string; CityId: string }[];
 };
@@ -347,8 +354,12 @@ export type packageCard = {
     price: string | number;
     numberOfWorkers?: string | number;
     id?: string | number;
+    tools?: extraToolLine[];
   }[];
   // transportationFees: { id?: string; fee: string; cityId: string }[];
+  unitScenarios?: packageUnitScenarioProps[];
+  showInApp?: boolean;
+  showInDashboard?: boolean;
 };
 
 export type appointmentProps = {
@@ -371,6 +382,10 @@ export type reservationFormProps = {
   fee?: string | number | null;
   totalReservationAmount?: number;
   serviceTypeId?: string | number | null;
+  /** Unit-details leaf chosen in the wizard (filters the packages) */
+  unitScenarioId?: string | number | null;
+  /** Tools / supplies / machines added on top of the packages */
+  extraTools?: extraToolLine[];
   onSpot: boolean;
   /** Discount on the reservation total (admins only). "None" removes it. */
   discountType?: reservationDiscountType | null;
@@ -438,6 +453,10 @@ export type reservationDetailsData = {
   manuallyConfirmedAt?: string | null;
   manuallyConfirmedByName?: string | null;
   serviceTypeId?: string | number | null;
+  unitScenarioId?: number | null;
+  /** Unit-details path the reservation was booked for, root first */
+  unitAnswers?: unitAnswerProps[] | null;
+  extraTools?: extraToolLine[];
   customerId: number;
   customerName: string;
   customerAddressId: number;
@@ -748,6 +767,70 @@ export type toolProps = {
   isActive?: boolean;
 };
 
+// ── Unit details tree (category / sub category) ─────────────────────────────
+export type unitScenarioProps = {
+  id?: number;
+  parentId?: number | null;
+  serviceId?: number | null;
+  serviceName?: string | null;
+  serviceArName?: string | null;
+  code?: string | null;
+  name: string;
+  arName?: string | null;
+  question?: string | null;
+  arQuestion?: string | null;
+  sortOrder?: number;
+  marksRodents?: boolean;
+  marksInsects?: boolean;
+  isActive?: boolean;
+  isLeaf?: boolean;
+  packagesCount?: number;
+  path?: string;
+  arPath?: string;
+};
+
+export type unitScenarioTreeNode = {
+  id: number;
+  serviceId?: number | null;
+  code?: string | null;
+  name: string;
+  arName?: string | null;
+  question?: string | null;
+  arQuestion?: string | null;
+  marksRodents?: boolean;
+  marksInsects?: boolean;
+  isLeaf: boolean;
+  children: unitScenarioTreeNode[];
+};
+
+export type unitScenarioPackageProps = {
+  packageId: number;
+  title: string;
+  arTitle?: string | null;
+  /** Price the reservation should use (scenario price, else the package price) */
+  price?: number | null;
+  isPriceCustomizable: boolean;
+};
+
+export type packageUnitScenarioProps = {
+  unitScenarioId: number;
+  name?: string;
+  arName?: string | null;
+  path?: string;
+  arPath?: string;
+  price?: number | null;
+  isPriceCustomizable: boolean;
+};
+
+export type unitAnswerProps = {
+  id: number;
+  code?: string | null;
+  name: string;
+  arName?: string | null;
+  question?: string | null;
+  arQuestion?: string | null;
+};
+
 export type packageToolItem = {
   id: number | string;
   name: string;
@@ -895,6 +978,22 @@ export type extraServiceProps = {
   arName: string;
   price: string | number;
   numberOfWorkers?: string | number;
+  tools?: extraToolLine[];
+};
+
+/**
+ * A tool / supply / machine line: on a package extra service (quantity + per worker)
+ * or added to a reservation while booking (quantity + price for the whole line).
+ */
+export type extraToolLine = {
+  toolId: string | number;
+  quantity: number;
+  quantityPerWorker?: number;
+  price?: number;
+  name?: string;
+  arName?: string;
+  /** Tools / Supplies / Machines */
+  type?: string;
 };
 
 export type customerAddressDDLProps = {
