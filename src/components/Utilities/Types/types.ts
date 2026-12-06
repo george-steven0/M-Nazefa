@@ -568,6 +568,8 @@ export type workersFormProps = {
   isWorker?: boolean | string | undefined;
   /** اليومية: null/undefined means she is paid the default rate in the payroll settings */
   dailyRate?: number | null;
+  /** كارت المرتب (فيزا): digits only */
+  payrollCardNumber?: string | null;
 };
 
 /* ── Worker payroll (جدول القبض) ───────────────────────────────────────── */
@@ -593,6 +595,8 @@ export type workerPayrollDayProps = {
 export type workerPayrollRowProps = {
   workerId: number;
   workerName?: string | null;
+  /** كارت المرتب (فيزا) */
+  payrollCardNumber?: string | null;
   dailyRate: number;
   hasOwnRate: boolean;
   days: workerPayrollDayProps[];
@@ -738,6 +742,37 @@ export type seedersProps = {
   id?: string;
   name: string;
   arName: string;
+};
+
+export type expensesItemProps = {
+  id?: number | string;
+  name: string;
+  arName?: string | null;
+  isActive?: boolean;
+};
+
+export type expenseProps = {
+  id?: number | string;
+  /** Day only, "YYYY-MM-DD" when sent */
+  date: string;
+  expensesItemId?: number;
+  expensesItemName?: string | null;
+  expensesItemArName?: string | null;
+  description?: string | null;
+  amount?: number;
+  note?: string | null;
+  createdBy?: string;
+  createdByName?: string | null;
+  responsibleBy?: string;
+  responsibleByName?: string | null;
+  creationDate?: string;
+};
+
+export type expenseFilterProps = {
+  fromDate?: string;
+  toDate?: string;
+  expensesItemId?: number;
+  responsibleBy?: string;
 };
 
 export type toolProps = {

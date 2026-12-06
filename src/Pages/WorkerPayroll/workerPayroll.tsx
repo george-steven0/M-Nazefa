@@ -375,6 +375,17 @@ const WorkerPayroll = () => {
       },
     },
     {
+      title: t("WORKER_PAYROLL_CARD"),
+      dataIndex: "payrollCardNumber",
+      key: "payrollCardNumber",
+      render: (card?: string | null) =>
+        card ? (
+          <span dir="ltr" className="whitespace-nowrap">{card.replace(/(\d{4})(?=\d)/g, "$1 ")}</span>
+        ) : (
+          <span className="text-gray-400">{t("NA")}</span>
+        ),
+    },
+    {
       title: t("NOTES"),
       key: "notes",
       width: 220,

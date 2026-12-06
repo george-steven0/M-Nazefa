@@ -20,6 +20,10 @@ interface WorkerFormModalProps {
   data?: workersFormProps;
 }
 
+/** Groups of four while typing: 4111 1111 1111 1111 */
+const formatPayrollCard = (value: string) =>
+  value.replace(/\D/g, "").slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 ");
+
 type WorkerFormValues = {
   name: string;
   arName: string;
@@ -28,6 +32,8 @@ type WorkerFormValues = {
   isWorker: string | undefined;
   /** اليومية: empty means she is paid the default rate in the payroll settings */
   dailyRate: number | null;
+  /** كارت المرتب (فيزا) */
+  payrollCardNumber: string;
   phoneNumbers: { number: string }[];
 };
 
@@ -46,6 +52,7 @@ const WorkerFormModal = ({ open, close, data }: WorkerFormModalProps) => {
     isMale: data?.isMale !== undefined ? String(data?.isMale) : undefined,
     isWorker: data?.isWorker !== undefined ? String(data?.isWorker) : undefined,
     dailyRate: data?.dailyRate ?? null,
+    payrollCardNumber: data?.payrollCardNumber ? formatPayrollCard(data.payrollCardNumber) : "",
     phoneNumbers:
       data?.phoneNumbers && data.phoneNumbers.length > 0
         ? data.phoneNumbers.map((number) => ({ number }))
@@ -88,6 +95,8 @@ const WorkerFormModal = ({ open, close, data }: WorkerFormModalProps) => {
       isWorker: formData.isWorker === "true",
       // Left empty on purpose: the payroll settings' default rate applies
       dailyRate: formData.dailyRate ?? null,
+      // Digits only; empty clears the card
+      payrollCardNumber: formData.payrollCardNumber.replace(/\D/g, "") || null,
       phoneNumbers,
     };
 
@@ -279,6 +288,41 @@ const WorkerFormModal = ({ open, close, data }: WorkerFormModalProps) => {
               )}
             />
             <p className="text-xs text-gray-400 mt-1">{t("WORKER_DAILY_RATE_HINT")}</p>
+          </div>
+
+          {/* Payroll card (كارت المرتب - فيزا) */}
+          <div className="col-span-full md:col-span-1">
+            <label className="block mb-1 font-medium capitalize">
+              {t("WORKER_PAYROLL_CARD")}
+            </label>
+            <Controller
+              name="payrollCardNumber"
+              control={control}
+              rules={{
+                validate: (value) => {
+                  const digits = (value || "").replace(/[\s-]/g, "");
+                  if (!digits) return true;
+                  if (!/^[0-9]+$/.test(digits)) return t("ONLY_NUMBER");
+                  return (digits.length >= 8 && digits.length <= 19) || t("WORKER_PAYROLL_CARD_LENGTH");
+                },
+              }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  onChange={(event) => field.onChange(formatPayrollCard(event.target.value))}
+                  variant="filled"
+                  dir="ltr"
+                  inputMode="numeric"
+                  maxLength={23}
+                  status={errors.payrollCardNumber ? "error" : ""}
+                  placeholder="0000 0000 0000 0000"
+                  className="py-2"
+                />
+              )}
+            />
+            {errors.payrollCardNumber && (
+              <p className="text-red-500 text-xs mt-1">{errors.payrollCardNumber.message}</p>
+            )}
           </div>
 
           {/* National ID */}

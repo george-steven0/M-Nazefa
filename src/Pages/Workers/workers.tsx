@@ -167,6 +167,13 @@ const Workers = () => {
       },
     },
     {
+      title: t("WORKER_PAYROLL_CARD"),
+      dataIndex: "payrollCardNumber",
+      key: "payrollCardNumber",
+      render: (card?: string | null) =>
+        card ? <span dir="ltr">{card.replace(/(\d{4})(?=\d)/g, "$1 ")}</span> : <span>{t("NA")}</span>,
+    },
+    {
       title: t("JOINING_DATE"),
       dataIndex: "creationDate",
       key: "creationDate",

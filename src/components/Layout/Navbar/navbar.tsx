@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import navVector from "../../../assets/imgs/navbarVector.svg";
 import { Button, Collapse, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
-import { FaMoneyBillWave, FaSignOutAlt } from "react-icons/fa";
+import { FaMoneyBillWave, FaSignOutAlt, FaReceipt, FaListUl } from "react-icons/fa";
 import { RiCustomerService2Fill } from "react-icons/ri";
 
 import {
@@ -344,6 +344,29 @@ const Navbar = ({
             icon: <GiToolbox />,
             iconType: "fontIcon",
             permissions: [PERMISSIONS.VIEW_TOOL],
+          },
+        ],
+      },
+      {
+        id: "expenses_group",
+        name: t("EXPENSES"),
+        icon: <FaReceipt />,
+        children: [
+          {
+            id: "expenses",
+            name: t("EXPENSES"),
+            path: "/expenses",
+            icon: <FaReceipt />,
+            iconType: "fontIcon",
+            permissions: [PERMISSIONS.VIEW_EXPENSES],
+          },
+          {
+            id: "expenses_items",
+            name: t("EXPENSES_ITEMS"),
+            path: "/expenses-items",
+            icon: <FaListUl />,
+            iconType: "fontIcon",
+            permissions: [PERMISSIONS.VIEW_EXPENSES],
           },
         ],
       },

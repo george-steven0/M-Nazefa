@@ -89,6 +89,9 @@ export const PERMISSIONS = {
 
   //Reports
   VIEW_REPORTS: "view_reports",
+
+  //Expenses (managers only: the API allows Admin / SuperAdmin)
+  VIEW_EXPENSES: "view_expenses",
 } as const;
 
 // 2) Permission type

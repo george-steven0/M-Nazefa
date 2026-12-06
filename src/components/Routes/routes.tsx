@@ -51,6 +51,8 @@ import Reports from "../../Pages/Reports/reports";
 import CollectionsReport from "../../Pages/Reports/collectionsReport";
 import RevenueReport from "../../Pages/Reports/revenueReport";
 import WorkerPayroll from "../../Pages/WorkerPayroll/workerPayroll";
+import Expenses from "../../Pages/Expenses/expenses";
+import ExpensesItems from "../../Pages/Expenses/expensesItems";
 import StoreRequests from "../../Pages/Store/storeRequests";
 import CustomerWallet from "../../Pages/CustomerWallet/customerWallet";
 
@@ -375,6 +377,21 @@ export const routes = createBrowserRouter([
             element: <WorkerPayroll />,
             handle: {
               permission: PERMISSIONS.VIEW_WORKERS,
+            },
+          },
+          // Expenses (managers only)
+          {
+            path: "expenses",
+            element: <Expenses />,
+            handle: {
+              permission: PERMISSIONS.VIEW_EXPENSES,
+            },
+          },
+          {
+            path: "expenses-items",
+            element: <ExpensesItems />,
+            handle: {
+              permission: PERMISSIONS.VIEW_EXPENSES,
             },
           },
           {
