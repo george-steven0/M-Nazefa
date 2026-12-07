@@ -166,8 +166,8 @@ const EditEmployee = () => {
   const submitForm = async (data: employeeFormProps) => {
     const formattedData = {
       ...data,
-      DateOfBirth: dayjs(data.DateOfBirth)?.toISOString(),
-      StartingDate: dayjs(data.StartingDate)?.toISOString(),
+      DateOfBirth: dayjs(data.DateOfBirth).format("YYYY-MM-DD"),
+      StartingDate: dayjs(data.StartingDate).format("YYYY-MM-DD"),
       Email: data?.Email
         ? `${data.Email.trim().replace(/@.*/, "")}${DOMAIN}`
         : undefined,

@@ -1,6 +1,7 @@
 import { Button, DatePicker, InputNumber, Modal, Select } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import dayjs from "dayjs";
+import { WIRE_DATE_TIME } from "../../../components/Utilities/helper";
 import type { TFunction } from "i18next";
 import {
   Controller,
@@ -160,7 +161,7 @@ export default function AddPaymentModal({
                   showWeek
                   value={field.value ? dayjs(field.value) : null}
                   onChange={(date) =>
-                    field.onChange(date ? date.toISOString() : "")
+                    field.onChange(date ? date.format(WIRE_DATE_TIME) : "")
                   }
                 />
               )}

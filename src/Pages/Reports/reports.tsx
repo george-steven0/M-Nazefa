@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs, { type Dayjs } from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import { Button, DatePicker, Progress, Select, Skeleton, Table, Tag, type TableProps } from "antd";
 import { toast } from "react-toastify";
 import { FaCheckCircle, FaDownload, FaPoundSign } from "react-icons/fa";
@@ -88,7 +89,7 @@ const Reports = () => {
   const { t } = useTranslation();
   const { lang } = useAppSelector((state) => state?.lang);
 
-  const [dateFilter, setDateFilter] = useState<Dayjs>(dayjs());
+  const [dateFilter, setDateFilter] = useState<Dayjs>(egyptNow());
   const [statusFilter, setStatusFilter] = useState<string | undefined>(
     undefined,
   );

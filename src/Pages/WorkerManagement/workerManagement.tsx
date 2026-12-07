@@ -21,7 +21,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import dayjs, { type Dayjs } from "dayjs";
-import { fullDateFormat } from "../../components/Utilities/helper";
+import { DateOnlyFormat, egyptNow } from "../../components/Utilities/helper";
 import { BiEdit } from "react-icons/bi";
 import { AiOutlineDelete } from "react-icons/ai";
 import WorkerManagementForm from "./Components/workerManagementForm";
@@ -41,8 +41,8 @@ const WorkerManagement = () => {
     useState<workerManagementResponseProps | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs]>([
-    dayjs().startOf("day"),
-    dayjs().endOf("day"),
+    egyptNow().startOf("day"),
+    egyptNow().endOf("day"),
   ]);
 
   const openAddModal = ({ type }: { type?: string }) => {
@@ -79,8 +79,8 @@ const WorkerManagement = () => {
     isLoading,
     isFetching,
   } = useGetDurationBetweenDatesQuery({
-    from: dateRange[0].startOf("day").toISOString(),
-    to: dateRange[1].endOf("day").toISOString(),
+    from: dateRange[0].format("YYYY-MM-DD"),
+    to: dateRange[1].format("YYYY-MM-DD"),
   });
 
   // ── Delete ─────────────────────────────────────────────────────────────────
@@ -144,7 +144,7 @@ const WorkerManagement = () => {
       title: t("DATE"),
       dataIndex: "date",
       key: "date",
-      render: (text) => <span>{fullDateFormat(text) || t("NA")}</span>,
+      render: (text) => <span>{DateOnlyFormat(text) || t("NA")}</span>,
     },
     {
       title: t("NOTES"),
@@ -234,10 +234,10 @@ const WorkerManagement = () => {
       // Workers no is optional when reserve workers are set; an empty input means 0
       workersNo: Number(data.workersNo) || 0,
       startDate: data.startDate
-        ? dayjs(data.startDate).format("YYYY-MM-DDTHH:mm:ss[Z]")
+        ? dayjs(data.startDate).format("YYYY-MM-DD")
         : "",
       endDate: data.endDate
-        ? dayjs(data.endDate).format("YYYY-MM-DDTHH:mm:ss[Z]")
+        ? dayjs(data.endDate).format("YYYY-MM-DD")
         : "",
     };
     try {

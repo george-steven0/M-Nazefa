@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs, { type Dayjs } from "dayjs";
 import type { expenseProps } from "../../../components/Utilities/Types/types";
-import { handleApiError } from "../../../components/Utilities/helper";
+import { handleApiError, egyptNow } from "../../../components/Utilities/helper";
 import {
   useAddExpenseMutation,
   useEditExpenseMutation,
@@ -33,7 +33,7 @@ type formValues = {
 };
 
 const emptyValues = (): formValues => ({
-  date: dayjs(),
+  date: egyptNow(),
   expensesItemId: undefined,
   description: "",
   amount: null,
@@ -80,7 +80,7 @@ const ExpenseForm = ({ open, close, t, data, type }: expenseFormProps) => {
       type === "edit" && data
         ? {
             id: data.id,
-            date: data.date ? dayjs(data.date) : dayjs(),
+            date: data.date ? dayjs(data.date) : egyptNow(),
             expensesItemId: data.expensesItemId,
             description: data.description ?? "",
             amount: data.amount ?? null,

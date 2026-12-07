@@ -3,10 +3,9 @@ import { BiEdit } from "react-icons/bi";
 import { AiOutlineDelete } from "react-icons/ai";
 import { isAdmin, isSuperAdmin } from "../../../Utilities/utilities";
 import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
+import { WIRE_DATE_TIME } from "../../../components/Utilities/helper";
 import { useState } from "react";
 
-dayjs.extend(utc);
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -94,9 +93,7 @@ export default function PayemntsDetails() {
       reservationId,
       type: row.type,
       amount: Math.abs(Number(row.amount)),
-      operationDate: row.operationDate
-        ? dayjs.utc(row.operationDate).toISOString()
-        : "",
+      operationDate: row.operationDate || "",
       paymentMethod: row.paymentMethod,
       note: row.note || "",
     });
@@ -145,7 +142,7 @@ export default function PayemntsDetails() {
           id: editing.id,
           amount: Math.abs(Number(data.amount)),
           paymentMethod: data.paymentMethod,
-          operationDate: dayjs(data.operationDate).toISOString(),
+          operationDate: dayjs(data.operationDate).format(WIRE_DATE_TIME),
           note: data.note || null,
         }).unwrap();
         toast.success(t("PAYMENT_UPDATED_SUCCESS"));
@@ -157,7 +154,7 @@ export default function PayemntsDetails() {
         type: paymentMode,
         reservationId: Number(reservationId),
         // amount: signedAmount,
-        operationDate: dayjs(data.operationDate).toISOString(),
+        operationDate: dayjs(data.operationDate).format(WIRE_DATE_TIME),
       }).unwrap();
       toast.success(
         t(paymentMode === "Refund" ? "REFUND_ADDED_SUCCESS" : "PAYMENT_ADDED_SUCCESS"),
@@ -196,7 +193,7 @@ export default function PayemntsDetails() {
       key: "operationDate",
       render: (text) =>
         text ? (
-          <span>{dayjs.utc(text).local().format("DD-MM-YYYY hh:mm A")}</span>
+          <span>{dayjs(text).format("DD-MM-YYYY hh:mm A")}</span>
         ) : (
           "-"
         ),

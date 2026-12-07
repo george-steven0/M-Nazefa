@@ -1050,6 +1050,20 @@ export type complaintWorkerProps = {
   workerArName: string;
 };
 
+export type complaintActionProps = {
+  id: string | number;
+  actionText: string;
+  createdByName?: string | null;
+  creationDate: string;
+};
+
+export type complaintActionFormProps = {
+  complaintId: string | number;
+  actionText: string;
+  isResolved: boolean;
+  excludedWorkerIds: number[];
+};
+
 export type complaintResponseProps = {
   id: string | number;
   reservationId: string | number;
@@ -1062,6 +1076,8 @@ export type complaintResponseProps = {
   createdAt?: string;
   creationDate?: string;
   workers?: complaintWorkerProps[];
+  isResolved?: boolean;
+  actions?: complaintActionProps[];
 };
 
 export type feedbackFormProps = {

@@ -9,7 +9,7 @@ import {
   useAddWalletOpeningBalanceMutation,
   useAddWalletTransactionMutation,
 } from "../../../components/APIs/CustomerWallet/CUSTOMER_WALLET_QUERY";
-import { handleApiError } from "../../../components/Utilities/helper";
+import { handleApiError, egyptNow, WIRE_DATE_TIME } from "../../../components/Utilities/helper";
 import type { walletTransactionFormProps } from "../../../components/Utilities/Types/types";
 
 export type walletModalMode = "opening" | "transaction";
@@ -59,7 +59,7 @@ const WalletTransactionModal = ({
         customerId,
         type: isOpening ? undefined : "Deposit",
         amount: null,
-        transactionDate: dayjs().toISOString(),
+        transactionDate: egyptNow().format(WIRE_DATE_TIME),
         description: "",
       });
     }
@@ -70,7 +70,7 @@ const WalletTransactionModal = ({
       ...values,
       customerId: Number(customerId),
       // Local wall-clock time (backend works in Egypt local time)
-      transactionDate: dayjs(values.transactionDate).format("YYYY-MM-DDTHH:mm:ss"),
+      transactionDate: dayjs(values.transactionDate).format(WIRE_DATE_TIME),
     };
 
     try {
@@ -174,7 +174,7 @@ const WalletTransactionModal = ({
                   showTime
                   showNow
                   value={field.value ? dayjs(field.value) : null}
-                  onChange={(date) => field.onChange(date ? date.toISOString() : "")}
+                  onChange={(date) => field.onChange(date ? date.format(WIRE_DATE_TIME) : "")}
                 />
               )}
             />

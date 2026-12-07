@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs, { type Dayjs } from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import {
   Button,
   DatePicker,
@@ -77,7 +78,7 @@ type RowEdit = {
 const WorkerPayroll = () => {
   const { t } = useTranslation();
 
-  const [weekDate, setWeekDate] = useState<Dayjs>(dayjs());
+  const [weekDate, setWeekDate] = useState<Dayjs>(egyptNow());
   const [edits, setEdits] = useState<Record<number, RowEdit>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [rateDraft, setRateDraft] = useState<number | null>(null);

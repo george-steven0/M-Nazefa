@@ -1,5 +1,6 @@
 import type {
   APIResponse,
+  complaintActionFormProps,
   complaintFormProps,
   complaintResponseProps,
   SingleAPIResponse,
@@ -59,6 +60,19 @@ const complaintQuery = API.injectEndpoints({
       invalidatesTags: ["complaints", "reservations"],
     }),
 
+    // Also changes the customer's general notes and excluded workers
+    addComplaintAction: builder.mutation<
+      SingleAPIResponse<number>,
+      complaintActionFormProps
+    >({
+      query: (data) => ({
+        url: "/api/ReservationComplaint/AddComplaintAction",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["complaints", "clients"],
+    }),
+
     deleteComplaint: builder.mutation<
       SingleAPIResponse<complaintResponseProps>,
       { id: string | number }
@@ -80,5 +94,6 @@ export const {
   useGetComplaintByIdQuery,
   useGetComplaintsByReservationQuery,
   useAddComplaintMutation,
+  useAddComplaintActionMutation,
   useDeleteComplaintMutation,
 } = complaintQuery;

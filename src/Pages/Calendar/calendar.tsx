@@ -7,6 +7,7 @@ import {
   type ToolbarProps,
 } from "react-big-calendar";
 import dayjs from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "./calendar.css";
 
@@ -128,7 +129,7 @@ const CalendarPage = () => {
   const navigate = useNavigate();
   const { lang } = useAppSelector((state) => state?.lang);
 
-  const [date, setDate] = useState<Date>(() => new Date());
+  const [date, setDate] = useState<Date>(() => egyptNow().toDate());
   const [view, setView] = useState<View>(Views.MONTH);
   const [selected, setSelected] = useState<calendarReservationProps | null>(
     null,
@@ -164,7 +165,7 @@ const CalendarPage = () => {
 
   // Mute past days (reservations can't be added in the past)
   const dayPropGetter = (day: Date) => {
-    if (dayjs(day).isBefore(dayjs(), "day")) {
+    if (dayjs(day).isBefore(egyptNow(), "day")) {
       return { className: "rbc-past-day" };
     }
     return {};
@@ -252,7 +253,7 @@ const CalendarPage = () => {
             rtl={lang === "ar"}
             onSelectEvent={(event) => setSelected(event.resource)}
             onSelectSlot={(slotInfo) => {
-              if (dayjs(slotInfo.start).isBefore(dayjs(), "day")) {
+              if (dayjs(slotInfo.start).isBefore(egyptNow(), "day")) {
                 toast.warning(t("CANNOT_ADD_PAST_RESERVATION"));
                 return;
               }

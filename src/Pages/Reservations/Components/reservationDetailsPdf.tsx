@@ -9,6 +9,7 @@ import {
 import TajawalRegular from "../../../assets/fonts/Tajawal-Regular.ttf";
 import TajawalBold from "../../../assets/fonts/Tajawal-Bold.ttf";
 import dayjs from "dayjs";
+import { egyptNow } from "../../../components/Utilities/helper";
 import { useTranslation } from "react-i18next";
 import type {
   clientFormPropsType,
@@ -733,7 +734,7 @@ export const ReservationDetailsPdf = ({
 
         {/* Footer */}
         <Text style={styles.footer}>
-          {t("GENERATED_ON")} {dayjs().format("DD/MM/YYYY hh:mm A")} • Madame
+          {t("GENERATED_ON")} {egyptNow().format("DD/MM/YYYY hh:mm A")} • Madame
           Nazifa Services
         </Text>
       </Page>

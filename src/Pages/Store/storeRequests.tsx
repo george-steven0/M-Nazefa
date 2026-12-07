@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs, { type Dayjs } from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import {
   Button,
   Checkbox,
@@ -416,7 +417,7 @@ const StoreRequestDrawer = ({
 const StoreRequests = () => {
   const { t } = useTranslation();
 
-  const [dateFilter, setDateFilter] = useState<Dayjs>(dayjs());
+  const [dateFilter, setDateFilter] = useState<Dayjs>(egyptNow());
   const [openReservationId, setOpenReservationId] = useState<number | null>(null);
 
   const { SearchBox, debounceValue } = useSearchBox({ placeholder: t("SEARCH") });

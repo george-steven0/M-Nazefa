@@ -3,6 +3,7 @@ import { Input, Modal } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useGetComplaintByIdQuery } from "../../../components/APIs/Complaints/COMPLAINT_QUERY";
+import ComplaintActions, { ComplaintStatusTag } from "./complaintActions";
 
 type ViewComplaintProps = {
   open: boolean;
@@ -48,6 +49,20 @@ const ViewComplaint = ({ open, onClose, complaintId }: ViewComplaintProps) => {
             readOnly
             rows={4}
           />
+        </div>
+
+        <div>
+          <label>{t("STATUS")}</label>
+          <span>
+            <ComplaintStatusTag
+              isResolved={complaintDetails?.data?.isResolved}
+            />
+          </span>
+        </div>
+
+        <div>
+          <label>{t("COMPLAINT_ACTIONS")}</label>
+          <ComplaintActions actions={complaintDetails?.data?.actions} />
         </div>
       </div>
     </Modal>

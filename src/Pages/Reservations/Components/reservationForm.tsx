@@ -18,8 +18,6 @@ import {
   Skeleton,
 } from "antd";
 import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-dayjs.extend(utc);
 import { useEffect, useRef, useState } from "react";
 import {
   useGetAllCustomerAddressesQuery,
@@ -759,7 +757,8 @@ const ReservationForm = () => {
 
                 <div>
                   <label>{t("GENERAL_NOTES")}</label>
-                  <Input
+                  <Input.TextArea
+                    autoSize={{ minRows: 1, maxRows: 6 }}
                     variant="filled"
                     value={customerData?.generalNotes || t("NA")}
                     readOnly
@@ -1277,11 +1276,11 @@ const ReservationForm = () => {
                           return (
                             (current &&
                               current.isBefore(
-                                dayjs.utc(allowedStartDate).local().startOf("day"),
+                                dayjs(allowedStartDate).startOf("day"),
                               )) ||
                             (current &&
                               current.isAfter(
-                                dayjs.utc(allowedEndDate).local().endOf("day"),
+                                dayjs(allowedEndDate).endOf("day"),
                               ))
                           );
                         }}

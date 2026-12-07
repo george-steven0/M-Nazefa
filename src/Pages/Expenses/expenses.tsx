@@ -10,7 +10,7 @@ import { FaPoundSign } from "react-icons/fa";
 import { toast } from "react-toastify";
 import Title from "../../components/Common/Title/title";
 import { useSearchBox } from "../../components/Common/Search/searchInput";
-import { handleApiError } from "../../components/Utilities/helper";
+import { handleApiError, egyptNow } from "../../components/Utilities/helper";
 import type { expenseProps } from "../../components/Utilities/Types/types";
 import {
   useDeleteExpenseMutation,
@@ -78,7 +78,7 @@ export default function Expenses() {
   const navigate = useNavigate();
   const isArabic = i18n.language?.startsWith("ar");
 
-  const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().startOf("month"), dayjs()]);
+  const [range, setRange] = useState<[Dayjs, Dayjs]>([egyptNow().startOf("month"), egyptNow()]);
   const [expensesItemId, setExpensesItemId] = useState<number | undefined>();
   const [responsibleBy, setResponsibleBy] = useState<string | undefined>();
   const [form, setForm] = useState<{ open: boolean; type: "add" | "edit"; data?: expenseProps }>({

@@ -413,7 +413,9 @@ const ReservationDetails = () => {
                 divides at the current breakpoint. */}
             <Descriptions column={1} size="small" colon={false}>
               <Descriptions.Item label={t("GENERAL_NOTES")}>
-                {renderValue(customerData?.generalNotes)}
+                <span className="whitespace-pre-line">
+                  {renderValue(customerData?.generalNotes)}
+                </span>
               </Descriptions.Item>
             </Descriptions>
           </Card>
@@ -1031,6 +1033,9 @@ const ReservationDetails = () => {
         setValue={setValue}
         reset={reset}
         workers={reservation?.reservationWorkers}
+        excludedWorkerIds={customerData?.customerFavourites?.notRecommendedWorkerList?.map(
+          (w) => (typeof w === "number" ? w : w.workerId),
+        )}
         loading={assignWorkerLoading}
       />
     </>

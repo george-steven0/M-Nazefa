@@ -2,14 +2,14 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Title from "../../components/Common/Title/title";
 import { useSearchBox } from "../../components/Common/Search/searchInput";
-import { Button, Popconfirm, Table, type TableProps } from "antd";
+import { Button, Popconfirm, Table, Tooltip, type TableProps } from "antd";
 import type { complaintResponseProps } from "../../components/Utilities/Types/types";
 import {
   useGetAllComplaintsQuery,
   useDeleteComplaintMutation,
 } from "../../components/APIs/Complaints/COMPLAINT_QUERY";
 import { useState } from "react";
-import { AiOutlineDelete, AiOutlineEye } from "react-icons/ai";
+import { AiOutlineDelete, AiOutlineEye, AiOutlineForm } from "react-icons/ai";
 import { BsBoxSeam } from "react-icons/bs";
 import dayjs from "dayjs";
 import { toast } from "react-toastify";
@@ -18,15 +18,19 @@ import { handleApiError } from "../../components/Utilities/helper";
 import { isAdmin, isSuperAdmin } from "../../Utilities/utilities";
 import ComplaintForm from "./Components/complaintForm";
 import ViewComplaint from "./Components/viewComplaint";
+import FollowUpComplaint from "./Components/followUpComplaint";
+import { ComplaintStatusTag } from "./Components/complaintActions";
 
 const Actions = ({
   row,
   t,
   onView,
+  onFollowUp,
 }: {
   row: complaintResponseProps;
   t: TFunction;
   onView: (id: string) => void;
+  onFollowUp: (row: complaintResponseProps) => void;
 }) => {
   const [deleteComplaint, { isLoading: isDeleteLoading }] =
     useDeleteComplaintMutation();
@@ -50,6 +54,15 @@ const Actions = ({
         onClick={() => onView(row?.id?.toString())}
         icon={<AiOutlineEye size={20} />}
       />
+      <Tooltip title={t("COMPLAINT_FOLLOW_UP")}>
+        <Button
+          className="size-10 [&>span]:flex [&>span]:items-center"
+          shape="circle"
+          aria-label={t("COMPLAINT_FOLLOW_UP")}
+          onClick={() => onFollowUp(row)}
+          icon={<AiOutlineForm size={20} />}
+        />
+      </Tooltip>
       {canManage && (
         <Popconfirm
           title={t("DELETE_COMPLAINT")}
@@ -81,6 +94,9 @@ const Complaints = () => {
   const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(
     null,
   );
+
+  const [followUpComplaint, setFollowUpComplaint] =
+    useState<complaintResponseProps | null>(null);
 
   // ── Search ─────────────────────────────────────────────────────────────────
   const { SearchBox, debounceValue } = useSearchBox({
@@ -150,6 +166,17 @@ const Complaints = () => {
       ),
     },
     {
+      title: t("STATUS"),
+      dataIndex: "isResolved",
+      key: "isResolved",
+      filters: [
+        { text: t("COMPLAINT_OPEN"), value: false },
+        { text: t("COMPLAINT_RESOLVED"), value: true },
+      ],
+      onFilter: (value, row) => !!row.isResolved === value,
+      render: (value) => <ComplaintStatusTag isResolved={value} />,
+    },
+    {
       title: t("CREATED_BY"),
       dataIndex: "createdByName",
       key: "createdByName",
@@ -166,7 +193,14 @@ const Complaints = () => {
     {
       title: t("ACTIONS"),
       key: "actions",
-      render: (row) => <Actions row={row} t={t} onView={openViewModal} />,
+      render: (row) => (
+        <Actions
+          row={row}
+          t={t}
+          onView={openViewModal}
+          onFollowUp={setFollowUpComplaint}
+        />
+      ),
     },
   ];
 
@@ -241,6 +275,11 @@ const Complaints = () => {
         open={isViewModalOpen}
         onClose={closeViewModal}
         complaintId={selectedComplaintId}
+      />
+
+      <FollowUpComplaint
+        complaint={followUpComplaint}
+        onClose={() => setFollowUpComplaint(null)}
       />
     </main>
   );

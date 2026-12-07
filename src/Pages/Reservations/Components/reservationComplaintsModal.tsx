@@ -4,6 +4,9 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import dayjs from "dayjs";
 import { BsBoxSeam } from "react-icons/bs";
 import { useGetComplaintsByReservationQuery } from "../../../components/APIs/Complaints/COMPLAINT_QUERY";
+import ComplaintActions, {
+  ComplaintStatusTag,
+} from "../../Complaints/Components/complaintActions";
 import { useAppSelector } from "../../../components/APIs/store";
 
 type ReservationComplaintsModalProps = {
@@ -83,6 +86,11 @@ const ReservationComplaintsModal = ({
                   ))}
                 </div>
               )}
+
+              <div>
+                <ComplaintStatusTag isResolved={complaint.isResolved} />
+              </div>
+              <ComplaintActions actions={complaint.actions} />
             </section>
           ))
         ) : (

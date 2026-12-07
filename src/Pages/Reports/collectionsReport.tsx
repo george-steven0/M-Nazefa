@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import dayjs, { type Dayjs } from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import { Button, DatePicker, Progress, Select, Skeleton, Table, Tag, type TableProps } from "antd";
 import { FaPoundSign, FaRegFileExcel, FaRegFilePdf } from "react-icons/fa";
 import { BsBoxSeam } from "react-icons/bs";
@@ -61,7 +62,7 @@ const CollectionsReport = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const [dateFilter, setDateFilter] = useState<Dayjs>(dayjs());
+  const [dateFilter, setDateFilter] = useState<Dayjs>(egyptNow());
   const [statusFilter, setStatusFilter] = useState<collectionStatus | undefined>(undefined);
 
   const { SearchBox, debounceValue } = useSearchBox({ placeholder: t("SEARCH") });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import dayjs, { type Dayjs } from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import { Button, DatePicker, Skeleton, Table, Tag, type TableProps } from "antd";
 import { FaPoundSign, FaRegFileExcel, FaRegFilePdf } from "react-icons/fa";
 import { BsBoxSeam } from "react-icons/bs";
@@ -51,7 +52,7 @@ const RevenueReport = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs(), dayjs()]);
+  const [range, setRange] = useState<[Dayjs, Dayjs]>([egyptNow(), egyptNow()]);
 
   const { SearchBox, debounceValue } = useSearchBox({ placeholder: t("SEARCH") });
 

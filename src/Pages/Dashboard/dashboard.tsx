@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import dayjs, { type Dayjs } from "dayjs";
+import { type Dayjs } from "dayjs";
+import { egyptNow } from "../../components/Utilities/helper";
 import Title from "../../components/Common/Title/title";
 import HeaderCards from "./Components/HeaderCards/headerCards";
 import MostPackages from "./Components/Charts/mostPackages";
@@ -25,8 +26,8 @@ type periodRange = [Dayjs, Dayjs] | null;
 
 // Opens on the current year; clearing the picker shows all time
 const currentYear = (): periodRange => [
-  dayjs().startOf("year"),
-  dayjs().endOf("year"),
+  egyptNow().startOf("year"),
+  egyptNow().endOf("year"),
 ];
 
 const Dashboard = () => {

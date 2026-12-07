@@ -29,6 +29,8 @@ type assignworkerProps = {
     workerName: string;
     workerArName: string;
   }[];
+  /** Workers excluded for this customer: not offered unless already assigned */
+  excludedWorkerIds?: (string | number | null)[];
   loading: boolean;
 };
 
@@ -42,6 +44,7 @@ export default function AssignWorkerModal({
   setValue,
   reset,
   workers: defaultWorkers,
+  excludedWorkerIds = [],
   loading,
 }: assignworkerProps) {
   const { t } = useTranslation();
@@ -57,10 +60,17 @@ export default function AssignWorkerModal({
 
   // console.log(defaultWorkers);
 
-  const options: SelectProps["options"] = workers?.data?.map((worker) => ({
-    value: worker.id,
-    label: lang === "ar" ? worker.arName : worker.name,
-  }));
+  const assignedIds = new Set(defaultWorkers?.map((w) => Number(w.workerId)));
+  const hiddenIds = new Set(
+    excludedWorkerIds.map(Number).filter((id) => !assignedIds.has(id)),
+  );
+
+  const options: SelectProps["options"] = workers?.data
+    ?.filter((worker) => !hiddenIds.has(Number(worker.id)))
+    .map((worker) => ({
+      value: worker.id,
+      label: lang === "ar" ? worker.arName : worker.name,
+    }));
 
   const [selectedOptions, setselectedOptions] = useState<
     DefaultOptionType | DefaultOptionType[] | undefined
@@ -167,6 +177,12 @@ export default function AssignWorkerModal({
                 />
               )}
             />
+
+            {hiddenIds.size > 0 && (
+              <p className="text-gray-500 text-xs mt-2">
+                {t("EXCLUDED_WORKERS_HIDDEN", { count: hiddenIds.size })}
+              </p>
+            )}
 
             {errors.workers && (
               <p className="text-red-500 text-xs mt-2">

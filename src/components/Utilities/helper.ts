@@ -45,9 +45,16 @@ export const cleanDeep = <T>(data: T): T => {
   return data;
 };
 
+/** The API stores and returns Egypt clock time without an offset; send dates the same way */
+export const WIRE_DATE_TIME = "YYYY-MM-DDTHH:mm:ss";
+
+/** Now in Egypt, whatever time zone this computer is set to */
+export const egyptNow = () =>
+  dayjs(dayjs().tz("Africa/Cairo").format(WIRE_DATE_TIME));
+
 export const fullDateFormat = (date: string) => {
   if (!date) return;
-  const format = dayjs.utc(date).local().format("DD-MM-YYYY, h:mm A");
+  const format = dayjs(date).format("DD-MM-YYYY, h:mm A");
   return format;
 };
 

@@ -1,6 +1,7 @@
 import { Button, DatePicker, InputNumber, Modal } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import dayjs from "dayjs";
+import { egyptNow } from "../../../components/Utilities/helper";
 import type { TFunction } from "i18next";
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
 import type { workerManagementFormProps } from "../../../components/Utilities/Types/types";
@@ -66,7 +67,7 @@ export default function WorkerManagementForm({
                     className="min-h-10 border-[#C4C4C4] border rounded-md w-full"
                     variant="filled"
                     status={errors?.startDate ? "error" : ""}
-                    disabledDate={(current) => current && current < dayjs().startOf("day")}
+                    disabledDate={(current) => current && current < egyptNow().startOf("day")}
                     placeholder={t("START_DATE")}
                     format="DD-MM-YYYY"
                     showTime={false}
