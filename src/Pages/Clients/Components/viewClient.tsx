@@ -3,6 +3,7 @@ import {
   useDeactivateClientMutation,
   useGetCustomerByIdQuery,
 } from "../../../components/APIs/ClientQuery/CLIENTS_QUERY";
+import { isAdmin, isSuperAdmin } from "../../../Utilities/utilities";
 import Title from "../../../components/Common/Title/title";
 import { useTranslation } from "react-i18next";
 import { skipToken } from "@reduxjs/toolkit/query";
@@ -101,6 +102,9 @@ const ViewClient = () => {
   const [deactivateClient, { isLoading: deactivateClientLoading }] =
     useDeactivateClientMutation();
 
+  // Only admins can (de)activate a customer (enforced by the API too)
+  const canDeactivate = isAdmin() || isSuperAdmin();
+
   const handleDeactivateClient = async () => {
     const values = {
       customerId: id!,
@@ -172,17 +176,19 @@ const ViewClient = () => {
               >
                 {t("EDIT")}
               </Button>
-              <Button
-                loading={deactivateClientLoading}
-                onClick={handleDeactivateClient}
-                className={
-                  customer?.isActive
-                    ? "bg-red-500/10 text-red-600 border-none hover:bg-red-500/80 hover:text-white font-medium"
-                    : "bg-green-500/10 text-green-700 border-none hover:bg-green-500/80 hover:text-white font-medium"
-                }
-              >
-                {customer?.isActive ? t("DEACTIVATE") : t("ACTIVATE")}
-              </Button>
+              {canDeactivate && (
+                <Button
+                  loading={deactivateClientLoading}
+                  onClick={handleDeactivateClient}
+                  className={
+                    customer?.isActive
+                      ? "bg-red-500/10 text-red-600 border-none hover:bg-red-500/80 hover:text-white font-medium"
+                      : "bg-green-500/10 text-green-700 border-none hover:bg-green-500/80 hover:text-white font-medium"
+                  }
+                >
+                  {customer?.isActive ? t("DEACTIVATE") : t("ACTIVATE")}
+                </Button>
+              )}
             </div>
           </header>
 

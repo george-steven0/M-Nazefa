@@ -111,6 +111,8 @@ export type AppRole = (typeof ROLES)[keyof typeof ROLES];
 
 // 4) Role → Permission mapping
 export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
+  // Never deletes, edits payments or workers, cancels reservations or
+  // deactivates customers: those buttons check for an admin, and so does the API
   customer_service: [
     PERMISSIONS.PROFILE,
     //Clients
@@ -121,6 +123,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
 
     //Reservations
     PERMISSIONS.ADD_RESERVATION,
+    PERMISSIONS.EDIT_RESERVATION,
     PERMISSIONS.VIEW_RESERVATION,
     PERMISSIONS.VIEW_RESERVATION_PAYMENTS,
 

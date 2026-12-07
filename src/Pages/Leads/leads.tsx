@@ -16,6 +16,7 @@ import {
 } from "../../components/APIs/Leads/LEADS_QUERY";
 import { fullDateFormat, handleApiError } from "../../components/Utilities/helper";
 import type { leadProps } from "../../components/Utilities/Types/types";
+import { isAdmin, isSuperAdmin } from "../../Utilities/utilities";
 import LeadForm from "./Components/leadForm";
 
 const iconButton = "size-10 [&>span]:flex [&>span]:items-center";
@@ -61,22 +62,25 @@ const Actions = ({ lead, onEdit }: { lead: leadProps; onEdit: () => void }) => {
         onClick={onEdit}
         icon={<BiEdit size={20} />}
       />
-      <Popconfirm
-        title={t("DELETE_LEAD")}
-        description={t("DELETE_LEAD_CONFIRM")}
-        okText={t("DELETE")}
-        cancelText={t("CANCEL")}
-        okButtonProps={{ danger: true, loading: isLoading }}
-        onConfirm={handleDelete}
-      >
-        <Button
-          danger
-          shape="circle"
-          title={t("DELETE")}
-          className={iconButton}
-          icon={<AiOutlineDelete size={20} />}
-        />
-      </Popconfirm>
+      {/* Only admins can delete (enforced by the API too) */}
+      {(isAdmin() || isSuperAdmin()) && (
+        <Popconfirm
+          title={t("DELETE_LEAD")}
+          description={t("DELETE_LEAD_CONFIRM")}
+          okText={t("DELETE")}
+          cancelText={t("CANCEL")}
+          okButtonProps={{ danger: true, loading: isLoading }}
+          onConfirm={handleDelete}
+        >
+          <Button
+            danger
+            shape="circle"
+            title={t("DELETE")}
+            className={iconButton}
+            icon={<AiOutlineDelete size={20} />}
+          />
+        </Popconfirm>
+      )}
     </div>
   );
 };
