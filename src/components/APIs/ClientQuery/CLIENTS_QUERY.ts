@@ -67,7 +67,12 @@ const clients = API.injectEndpoints({
           // },
         };
       },
-      invalidatesTags: [{ type: "clients", id: "LIST" }, "dashboardMetrics"],
+      // A customer added from a lead also changes that lead
+      invalidatesTags: (_res, _err, { leadId }) => [
+        { type: "clients", id: "LIST" },
+        "dashboardMetrics",
+        ...(leadId ? (["leads"] as const) : []),
+      ],
     }),
 
     editClient: build.mutation<

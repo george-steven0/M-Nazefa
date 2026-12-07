@@ -128,6 +128,7 @@ export const API = createApi({
     "storeRequests",
     "expenses",
     "expensesItems",
+    "leads",
   ],
   endpoints: () => ({}),
 });

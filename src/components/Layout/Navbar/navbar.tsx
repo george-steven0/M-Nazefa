@@ -129,6 +129,13 @@ const Navbar = ({
             ],
           },
           {
+            id: "leads",
+            name: t("LEADS"),
+            path: "/leads",
+            icon: customersIcon,
+            permissions: [PERMISSIONS.ADD_CLIENT],
+          },
+          {
             id: "workers",
             name: t("WORKERS"),
             path: "/workers",

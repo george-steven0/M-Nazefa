@@ -151,6 +151,8 @@ type addressProps = {
 };
 export type clientFormPropsType = {
   id?: number | string;
+  /** Add only: the lead this customer was converted from */
+  leadId?: number;
   firstName: string;
   name?: string;
   arName?: string;
@@ -742,6 +744,38 @@ export type seedersProps = {
   id?: string;
   name: string;
   arName: string;
+};
+
+export type leadFormProps = {
+  id?: number;
+  fullName: string;
+  phoneNumber: string;
+  cityId: number | null;
+  areaId: number | null;
+};
+
+export type leadProps = {
+  id: number;
+  fullName: string;
+  phoneNumber: string;
+  cityId: number;
+  cityName?: string | null;
+  cityArName?: string | null;
+  areaId?: number | null;
+  areaName?: string | null;
+  areaArName?: string | null;
+  isConverted: boolean;
+  customerId?: number | null;
+  convertedDate?: string | null;
+  createdByName?: string | null;
+  creationDate: string;
+};
+
+export type leadFilterProps = {
+  page: number;
+  size: number;
+  search?: string;
+  isConverted?: boolean;
 };
 
 export type expensesItemProps = {

@@ -10,6 +10,7 @@ import Clients from "../../Pages/Clients/clients";
 // import AddClient from "../../Pages/Clients/Components/addClient";
 // import EditClient from "../../Pages/Clients/Components/editClient";
 import ClientForm from "../../Pages/Clients/Components/clientForm";
+import Leads from "../../Pages/Leads/leads";
 import ViewClient from "../../Pages/Clients/Components/viewClient";
 import Packages from "../../Pages/Packages/packages";
 // import AddPackage from "../../Pages/Packages/Components/addPackage";
@@ -191,6 +192,15 @@ export const routes = createBrowserRouter([
                 },
               },
             ],
+          },
+
+          // Leads (potential customers)
+          {
+            path: "leads",
+            element: <Leads />,
+            handle: {
+              permission: PERMISSIONS.ADD_CLIENT,
+            },
           },
 
           // Clients

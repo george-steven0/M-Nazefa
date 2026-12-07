@@ -15,6 +15,7 @@ import type {
   clientFormPropsType,
   customerAccountPropsType,
 } from "../../components/Utilities/Types/types";
+import LeadForm from "../Leads/Components/leadForm";
 import Title from "../../components/Common/Title/title";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useSearchBox } from "../../components/Common/Search/searchInput";
@@ -226,6 +227,7 @@ const Clients = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [sort, setSort] = useState("true");
+  const [isLeadFormOpen, setIsLeadFormOpen] = useState(false);
   const [credentials, setCredentials] =
     useState<customerAccountPropsType | null>(null);
 
@@ -389,6 +391,14 @@ const Clients = () => {
         >
           {t("ADD_CLIENT")}
         </Button>
+        {hasPermission(PERMISSIONS.ADD_CLIENT) && (
+          <Button
+            onClick={() => setIsLeadFormOpen(true)}
+            className="px-4 py-5 text-sm"
+          >
+            {t("ADD_LEAD")}
+          </Button>
+        )}
       </div>
     );
   };
@@ -470,6 +480,11 @@ const Clients = () => {
       <AccountCredentialsModal
         credentials={credentials}
         onClose={() => setCredentials(null)}
+      />
+
+      <LeadForm
+        open={isLeadFormOpen}
+        close={() => setIsLeadFormOpen(false)}
       />
     </div>
   );

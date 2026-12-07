@@ -22,6 +22,7 @@ import {
   useEditClientMutation,
   useGetCustomerByIdQuery,
 } from "../../../components/APIs/ClientQuery/CLIENTS_QUERY";
+import { useGetLeadByIdQuery } from "../../../components/APIs/Leads/LEADS_QUERY";
 import { toast } from "react-toastify";
 import utc from "dayjs/plugin/utc"; // Required for the 'Z' (UTC) output
 import AddressRow from "./AddressRow/addressRow";
@@ -52,6 +53,13 @@ const ClientForm = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("id") || null;
+  // Converting a lead: the form opens with what the lead already gave
+  const leadId = id ? null : params.get("leadId");
+  const { data: leadRes, isLoading: isLeadLoading } = useGetLeadByIdQuery(
+    { id: leadId! },
+    { skip: !leadId },
+  );
+  const lead = leadRes?.data;
   const whatsAppPrefix = "+20";
 
   const {
@@ -150,12 +158,21 @@ const ClientForm = () => {
     },
   };
 
+  // "first [middle] last...": with two names only, the second one is the last name
+  const leadNames = lead?.fullName.trim().split(/\s+/) ?? [];
+
   const addDefaultValues = {
+    ...(lead && {
+      firstName: leadNames[0],
+      middleName: leadNames.length > 2 ? leadNames[1] : "",
+      lastName: leadNames.slice(leadNames.length > 2 ? 2 : 1).join(" "),
+    }),
     hasMembership: false,
     customerAddresses: [
       {
-        cityId: "",
-        AreaId: "",
+        // The select options hold numbers, though the type says string
+        cityId: (lead?.cityId ?? "") as string,
+        AreaId: (lead?.areaId ?? "") as string,
         street: "",
         apartment: "",
         floor: "",
@@ -167,7 +184,7 @@ const ClientForm = () => {
     ],
     phoneNumbers: [
       {
-        phoneNumber: "",
+        phoneNumber: lead?.phoneNumber ?? "",
       },
     ],
     customerFavourites: {
@@ -220,7 +237,7 @@ const ClientForm = () => {
     } else {
       reset(addDefaultValues);
     }
-  }, [clientById, reset, setValue]);
+  }, [clientById, lead, reset, setValue]);
 
   const { fields, append, remove } = useFieldArray({
     name: "customerAddresses",
@@ -316,6 +333,7 @@ const ClientForm = () => {
     const formattedData = {
       ...data,
       id: id!,
+      ...(leadId && { leadId: Number(leadId) }),
       whatsAppNumber: `${whatsAppPrefix?.replace("+", "")}${data?.whatsAppNumber}`,
       customerAddresses: data.customerAddresses.map((address) => ({
         id: address?.id || 0,
@@ -384,12 +402,12 @@ const ClientForm = () => {
   };
   return (
     <>
-      {isGetLoading || isFetching ? (
+      {isGetLoading || isFetching || isLeadLoading ? (
         <Skeleton active paragraph={{ rows: 15 }} />
       ) : (
         <div className="add-client-wrapper">
           <section className="add-client-title-wrapper">
-            <Title title={id ? t("EDIT_CLIENT") : t("ADD_CLIENT")} subTitle />
+            <Title title={id ? t("EDIT_CLIENT") : leadId ? t("CONVERT_TO_CUSTOMER") : t("ADD_CLIENT")} subTitle />
           </section>
 
           <section className="mt-8 form-wrapper">
