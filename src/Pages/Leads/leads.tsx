@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Popconfirm, Select, Tag, type TableProps } from "antd";
+import { Button, Popconfirm, Popover, Select, Tag, type TableProps } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AiOutlineDelete, AiOutlineEye } from "react-icons/ai";
@@ -85,6 +85,24 @@ const Actions = ({ lead, onEdit }: { lead: leadProps; onEdit: () => void }) => {
   );
 };
 
+// Notes can be long: the table shows the start, pointing at or tapping it shows the rest
+const Notes = ({ text }: { text?: string | null }) => {
+  const { t } = useTranslation();
+  if (!text) return t("NA");
+  return (
+    <Popover
+      trigger={["hover", "click"]}
+      content={
+        <p className="max-w-[min(420px,80vw)] max-h-[50vh] overflow-y-auto whitespace-pre-wrap wrap-anywhere">
+          {text}
+        </p>
+      }
+    >
+      <p className="max-w-[200px] truncate cursor-pointer">{text}</p>
+    </Popover>
+  );
+};
+
 type leadStatus = "open" | "converted" | "all";
 
 // العملاء المحتملون: people who only gave the basics, until they complete a profile
@@ -122,6 +140,18 @@ export default function Leads() {
     },
     { title: t("CITY"), key: "city", render: (_, lead) => localName(lead.cityName, lead.cityArName) },
     { title: t("AREA"), key: "area", render: (_, lead) => localName(lead.areaName, lead.areaArName) },
+    {
+      title: t("LEAD_GENERAL_NOTES"),
+      dataIndex: "generalNotes",
+      key: "generalNotes",
+      render: (text?: string | null) => <Notes text={text} />,
+    },
+    {
+      title: t("LEAD_LAYOUT_NOTES"),
+      dataIndex: "layoutNotes",
+      key: "layoutNotes",
+      render: (text?: string | null) => <Notes text={text} />,
+    },
     {
       title: t("STATUS"),
       key: "status",

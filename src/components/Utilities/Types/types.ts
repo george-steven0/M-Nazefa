@@ -1,3 +1,4 @@
+import type { CountryCode } from "../phone";
 import type { GetProp, UploadProps } from "antd";
 import type { ApexOptions } from "apexcharts";
 import type { TFunction } from "i18next";
@@ -175,6 +176,8 @@ export type clientFormPropsType = {
   customerTypeId?: string | number;
   hasMembership?: boolean;
   isOld: boolean;
+  /** Form only: the country whose code goes before the WhatsApp number */
+  whatsAppCountry?: CountryCode;
   whatsAppNumber?: string | number;
   membershipId?: string | number;
   // memberShipNumber?: string;
@@ -752,6 +755,9 @@ export type leadFormProps = {
   phoneNumber: string;
   cityId: number | null;
   areaId: number | null;
+  generalNotes: string;
+  /** التقسيمة: how the home is laid out */
+  layoutNotes: string;
 };
 
 export type leadProps = {
@@ -764,6 +770,8 @@ export type leadProps = {
   areaId?: number | null;
   areaName?: string | null;
   areaArName?: string | null;
+  generalNotes?: string | null;
+  layoutNotes?: string | null;
   isConverted: boolean;
   customerId?: number | null;
   convertedDate?: string | null;

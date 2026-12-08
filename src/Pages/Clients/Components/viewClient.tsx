@@ -583,7 +583,7 @@ const ViewClient = () => {
                         <span className="text-xs text-gray-400 uppercase tracking-wide">
                           {t("DESCRIPTION")}
                         </span>
-                        <p className="text-sm text-gray-600 mt-1 bg-white border border-gray-100 rounded-lg px-3 py-2 leading-relaxed">
+                        <p className="text-sm text-gray-600 mt-1 bg-white border border-gray-100 rounded-lg px-3 py-2 leading-relaxed whitespace-pre-line">
                           {addr.fullDescription}
                         </p>
                       </div>

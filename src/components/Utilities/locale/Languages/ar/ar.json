@@ -844,5 +844,10 @@
   "LEAD_SAVE_FAILED": "فشل حفظ العميل المحتمل",
   "LEAD_DELETE_FAILED": "فشل حذف العميل المحتمل",
   "DELETE_LEAD": "حذف العميل المحتمل",
-  "DELETE_LEAD_CONFIRM": "متأكد إنك عايز تحذف العميل المحتمل ده؟"
+  "DELETE_LEAD_CONFIRM": "متأكد إنك عايز تحذف العميل المحتمل ده؟",
+  "LEAD_GENERAL_NOTES": "ملاحظات عامة",
+  "LEAD_LAYOUT_NOTES": "التقسيمة",
+  "ENTER_LEAD_LAYOUT_NOTES": "اكتب التقسيمة",
+  "COUNTRY_CODE": "كود الدولة",
+  "VALID_WHATSAPP": "اكتب رقم واتساب صحيح للدولة المختارة"
 }

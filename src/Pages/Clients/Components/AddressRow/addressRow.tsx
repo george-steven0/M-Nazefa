@@ -393,9 +393,10 @@ const AddressRow = ({
               required: { value: true, message: t("REQUIRED") },
             }}
             render={({ field }) => (
-              <Input
+              <Input.TextArea
                 {...field}
                 variant="filled"
+                autoSize
                 placeholder={t("ENTER_DESCRIPTION")}
                 className="placeholder:capitalize"
                 status={

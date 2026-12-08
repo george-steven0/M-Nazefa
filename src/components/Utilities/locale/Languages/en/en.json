@@ -844,5 +844,10 @@
   "LEAD_SAVE_FAILED": "Failed to save lead",
   "LEAD_DELETE_FAILED": "Failed to delete lead",
   "DELETE_LEAD": "Delete lead",
-  "DELETE_LEAD_CONFIRM": "Are you sure you want to delete this lead?"
+  "DELETE_LEAD_CONFIRM": "Are you sure you want to delete this lead?",
+  "LEAD_GENERAL_NOTES": "General notes",
+  "LEAD_LAYOUT_NOTES": "Layout",
+  "ENTER_LEAD_LAYOUT_NOTES": "Enter the home layout",
+  "COUNTRY_CODE": "Country code",
+  "VALID_WHATSAPP": "Enter a valid WhatsApp number for the selected country"
 }

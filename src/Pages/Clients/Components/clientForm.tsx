@@ -28,7 +28,7 @@ import utc from "dayjs/plugin/utc"; // Required for the 'Z' (UTC) output
 import AddressRow from "./AddressRow/addressRow";
 import { useAppSelector } from "../../../components/APIs/store";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   useGetAllWorkersListQuery,
   useGetCustomerTypesQuery,
@@ -36,6 +36,14 @@ import {
 import TextArea from "antd/es/input/TextArea";
 import Astrisk from "../../../components/Common/Astrisk/astrisk";
 import { cleanDeep } from "../../../components/Utilities/helper";
+import {
+  callingCode,
+  countryOptions,
+  DEFAULT_COUNTRY,
+  fromWhatsAppNumber,
+  toWhatsAppNumber,
+  type CountryCode,
+} from "../../../components/Utilities/phone";
 import { useGetAllMembershipsQuery } from "../../../components/APIs/Membership/MEMBERSHIP_QUERY";
 dayjs.extend(utc);
 
@@ -60,7 +68,7 @@ const ClientForm = () => {
     { skip: !leadId },
   );
   const lead = leadRes?.data;
-  const whatsAppPrefix = "+20";
+  const countries = useMemo(() => countryOptions(lang ?? "ar"), [lang]);
 
   const {
     data: clientById,
@@ -91,6 +99,8 @@ const ClientForm = () => {
     isFetching: isCustomerTypesFetching,
   } = useGetCustomerTypesQuery();
 
+  const storedWhatsApp = fromWhatsAppNumber(clientById?.data?.whatsAppNumber);
+
   const editDefaultValues = {
     firstName: clientById?.data.firstName ?? "",
     middleName: clientById?.data.middleName ?? "",
@@ -103,11 +113,8 @@ const ClientForm = () => {
     membershipId: clientById?.data.membershipId ?? "",
     customerTypeId: clientById?.data.customerTypeId ?? "",
     isOld: clientById?.data?.isOld ?? false,
-    whatsAppNumber: clientById?.data?.whatsAppNumber
-      ?.toString()
-      .startsWith("20")
-      ? clientById?.data?.whatsAppNumber?.toString().slice(2)
-      : clientById?.data?.whatsAppNumber,
+    whatsAppCountry: storedWhatsApp.country,
+    whatsAppNumber: storedWhatsApp.number,
     entryDate: clientById?.data?.entryDate ?? undefined,
     customerAddresses: clientById?.data?.address?.map((address) => ({
       id: address?.id,
@@ -166,7 +173,10 @@ const ClientForm = () => {
       firstName: leadNames[0],
       middleName: leadNames.length > 2 ? leadNames[1] : "",
       lastName: leadNames.slice(leadNames.length > 2 ? 2 : 1).join(" "),
+      generalNotes: lead.generalNotes ?? "",
     }),
+    whatsAppCountry: DEFAULT_COUNTRY,
+    whatsAppNumber: "",
     hasMembership: false,
     customerAddresses: [
       {
@@ -178,7 +188,8 @@ const ClientForm = () => {
         floor: "",
         // postalCode: "",
         landmark: "",
-        fullDescription: "",
+        // The layout describes the home, so it goes with the address
+        fullDescription: lead?.layoutNotes ?? "",
         hasPets: false,
       },
     ],
@@ -209,7 +220,7 @@ const ClientForm = () => {
     handleSubmit,
     reset,
     setValue,
-    // getValues,
+    getValues,
     formState: { errors },
   } = useForm<clientFormPropsType>({
     defaultValues: {
@@ -305,7 +316,10 @@ const ClientForm = () => {
     removePhone(index);
   };
 
-  const handleFormSubmit = async (data: clientFormPropsType) => {
+  const handleFormSubmit = async ({
+    whatsAppCountry,
+    ...data
+  }: clientFormPropsType) => {
     // const formData = new FormData();
     // await Object.entries(data).forEach(([key, value]) => {
     //   // Handle different types of values
@@ -334,7 +348,9 @@ const ClientForm = () => {
       ...data,
       id: id!,
       ...(leadId && { leadId: Number(leadId) }),
-      whatsAppNumber: `${whatsAppPrefix?.replace("+", "")}${data?.whatsAppNumber}`,
+      // The field is validated with the same function, so it is never null here
+      whatsAppNumber:
+        toWhatsAppNumber(data.whatsAppNumber, whatsAppCountry) ?? undefined,
       customerAddresses: data.customerAddresses.map((address) => ({
         id: address?.id || 0,
         ...address,
@@ -821,7 +837,7 @@ const ClientForm = () => {
                                     phones?.length > 1
                                       ? "rounded-s-md"
                                       : "rounded-md"
-                                  } py-2 min-w-[250px]`}
+                                  } py-2 min-w-0`}
                                   status={
                                     errors?.phoneNumbers?.[index]?.phoneNumber
                                       ? "error"
@@ -863,26 +879,50 @@ const ClientForm = () => {
                         name={`whatsAppNumber`}
                         rules={{
                           required: { value: true, message: t("REQUIRED") },
-                          pattern: {
-                            value: /^[1-9]\d{9}$/,
-                            message: t("VALID_PHONE"),
-                          },
-                          minLength: {
-                            value: 10,
-                            message: t("MIN_LENGTH", { length: 10 }),
-                          },
+                          validate: (value) =>
+                            !!toWhatsAppNumber(
+                              value,
+                              getValues("whatsAppCountry"),
+                            ) || t("VALID_WHATSAPP"),
                         }}
                         render={({ field }) => (
-                          <Space.Compact className="items-stretch w-full">
-                            <span className="px-1 flex items-center bg-[#f5f5f5] border border-r-0 border-[#C4C4C4] rounded-l-md text-sm">
-                              {whatsAppPrefix}
-                            </span>
+                          <Space.Compact className="w-full" dir="ltr">
+                            <Controller
+                              control={control}
+                              name="whatsAppCountry"
+                              rules={{ deps: ["whatsAppNumber"] }}
+                              render={({ field: countryField }) => (
+                                <Select
+                                  {...countryField}
+                                  className="w-24! h-auto! shrink-0"
+                                  aria-label={t("COUNTRY_CODE")}
+                                  options={countries}
+                                  showSearch
+                                  optionFilterProp="search"
+                                  popupMatchSelectWidth={280}
+                                  labelRender={({ value }) =>
+                                    callingCode(value as CountryCode)
+                                  }
+                                  optionRender={({ data }) => (
+                                    <span className="flex justify-between gap-3">
+                                      <span className="truncate">
+                                        {data.label}
+                                      </span>
+                                      <span dir="ltr">
+                                        {callingCode(data.value)}
+                                      </span>
+                                    </span>
+                                  )}
+                                />
+                              )}
+                            />
                             <Input
                               {...field}
-                              maxLength={10}
+                              maxLength={20}
+                              inputMode="tel"
                               variant="filled"
                               placeholder={t("ENTER_WHATSAPP_NUMBER")}
-                              className={`placeholder:capitalize border-[#C4C4C4] border rounded-e-md py-2 min-w-[250px]`}
+                              className={`placeholder:capitalize border-[#C4C4C4] border rounded-e-md py-2 min-w-0`}
                               status={errors?.whatsAppNumber ? "error" : ""}
                             />
                           </Space.Compact>

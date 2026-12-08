@@ -28,7 +28,14 @@ type leadFormModalProps = {
   lead?: leadProps;
 };
 
-const emptyLead: leadFormProps = { fullName: "", phoneNumber: "", cityId: null, areaId: null };
+const emptyLead: leadFormProps = {
+  fullName: "",
+  phoneNumber: "",
+  cityId: null,
+  areaId: null,
+  generalNotes: "",
+  layoutNotes: "",
+};
 
 // A potential customer: only the basics, the rest is filled in when they become a customer
 const LeadForm = ({ open, close, lead }: leadFormModalProps) => {
@@ -62,6 +69,8 @@ const LeadForm = ({ open, close, lead }: leadFormModalProps) => {
             phoneNumber: lead.phoneNumber,
             cityId: lead.cityId,
             areaId: lead.areaId ?? null,
+            generalNotes: lead.generalNotes ?? "",
+            layoutNotes: lead.layoutNotes ?? "",
           }
         : emptyLead,
     );
@@ -198,6 +207,38 @@ const LeadForm = ({ open, close, lead }: leadFormModalProps) => {
                   showSearch
                   allowClear
                   optionFilterProp="label"
+                />
+              )}
+            />
+          </div>
+
+          <div>
+            <label>{t("LEAD_GENERAL_NOTES")}</label>
+            <Controller
+              control={control}
+              name="generalNotes"
+              render={({ field }) => (
+                <Input.TextArea
+                  {...field}
+                  variant="filled"
+                  placeholder={t("ENTER_GENERAL_NOTES")}
+                  autoSize={{ minRows: 3, maxRows: 10 }}
+                />
+              )}
+            />
+          </div>
+
+          <div>
+            <label>{t("LEAD_LAYOUT_NOTES")}</label>
+            <Controller
+              control={control}
+              name="layoutNotes"
+              render={({ field }) => (
+                <Input.TextArea
+                  {...field}
+                  variant="filled"
+                  placeholder={t("ENTER_LEAD_LAYOUT_NOTES")}
+                  autoSize={{ minRows: 3, maxRows: 10 }}
                 />
               )}
             />
