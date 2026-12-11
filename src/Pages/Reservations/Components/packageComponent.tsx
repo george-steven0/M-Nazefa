@@ -1,4 +1,5 @@
 import {
+  Controller,
   useFieldArray,
   useWatch,
   type Control,
@@ -6,8 +7,11 @@ import {
   type UseFormSetValue,
   type UseFormWatch,
 } from "react-hook-form";
-import type { reservationFormProps } from "../../../components/Utilities/Types/types";
-import { Button, Skeleton, Tag } from "antd";
+import type {
+  reservationFormProps,
+  unitScenarioPackageProps,
+} from "../../../components/Utilities/Types/types";
+import { Button, InputNumber, Skeleton, Tag } from "antd";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { Link } from "react-router-dom";
 import {
@@ -26,6 +30,8 @@ type extraPackageProps = {
   watch: UseFormWatch<reservationFormProps>;
   setValue: UseFormSetValue<reservationFormProps>;
   loading?: boolean;
+  /** Price rule of the selected package for the chosen unit scenario (none = no unit details) */
+  scenarioPackage?: unitScenarioPackageProps;
 };
 
 export default function ExtraPackage({
@@ -34,7 +40,8 @@ export default function ExtraPackage({
   //   errors,
   setValue,
   loading,
-  //   watch,
+  watch,
+  scenarioPackage,
 }: extraPackageProps) {
 
   const { lang } = useAppSelector((state) => state?.lang);
@@ -63,13 +70,21 @@ export default function ExtraPackage({
 
   // Re-runs on every package change (even when two packages cost the same),
   // because the form clears packageAmount when the package changes.
+  // With unit details, the scenario decides the price: fixed (its price, else the package
+  // price) or typed by staff, which is only prefilled while still empty.
+  const customizable = !!scenarioPackage?.isPriceCustomizable;
+  const scenarioPrice = scenarioPackage ? scenarioPackage.price : undefined;
   useEffect(() => {
     if (!packageId || !packageData) return;
-    setValue(
-      `addReservationPackagesDtos.${index}.packageAmount`,
-      Number(packageData.price) || 0,
-    );
-  }, [index, packageId, packageData, setValue]);
+    const amountField = `addReservationPackagesDtos.${index}.packageAmount` as const;
+    const defaultPrice = Number(scenarioPrice ?? packageData.price) || 0;
+    if (customizable) {
+      const current = watch(amountField);
+      if (current === "" || current == null) setValue(amountField, defaultPrice);
+      return;
+    }
+    setValue(amountField, defaultPrice);
+  }, [index, packageId, packageData, setValue, watch, customizable, scenarioPrice]);
 
   //   console.log(packageById?.data?.price);
 
@@ -119,6 +134,30 @@ export default function ExtraPackage({
 
   return (
     <div className="flex flex-col gap-3">
+      {packageId && customizable && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{t("PACKAGE_PRICE_CUSTOM")}</span>
+          <Controller
+            control={control}
+            name={`addReservationPackagesDtos.${index}.packageAmount`}
+            rules={{ required: { value: true, message: t("REQUIRED") } }}
+            render={({ field }) => (
+              <InputNumber
+                {...field}
+                value={field.value === "" ? null : Number(field.value)}
+                onChange={(value) => field.onChange(value ?? "")}
+                min={0}
+                addonAfter={t("EGP")}
+                className="w-[180px]"
+              />
+            )}
+          />
+          <span className="text-xs text-gray-400">
+            {t("PACKAGE_PRICE_CUSTOM_HINT")}
+          </span>
+        </div>
+      )}
+
       {packageId && (
         <div>
           <Link

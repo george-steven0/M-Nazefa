@@ -5,6 +5,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import ImgCrop from "antd-img-crop";
 import {
   Button,
+  Checkbox,
   Image,
   Input,
   InputNumber,
@@ -18,7 +19,10 @@ import type {
   APIErrorProps,
   FileType,
   packageFormProps,
+  packageUnitScenarioProps,
 } from "../../../components/Utilities/Types/types";
+import PackageUnitScenarios from "./packageUnitScenarios";
+import ExtraToolsPicker from "../../../components/Common/ExtraToolsPicker/extraToolsPicker";
 import { getBase64 } from "../../../components/Utilities/helper";
 import {
   useAddPackageMutation,
@@ -125,6 +129,8 @@ export default function PackageForm() {
     NumberofRooms: packageById?.data?.numberOfRooms,
     NumberofWorkers: packageById?.data?.numberOfWorkers,
     Price: packageById?.data?.price,
+    ShowInApp: packageById?.data?.showInApp ?? true,
+    ShowInDashboard: packageById?.data?.showInDashboard ?? true,
     CleaningAreaDetails: packageById?.data?.cleaningAreaDetails?.map(
       (cleaningArea) => ({
         CleaningAreaId: cleaningArea?.cleaningAreaId,
@@ -141,6 +147,7 @@ export default function PackageForm() {
       Name: extraService.name,
       Price: extraService.price,
       numberOfWorkers: extraService.numberOfWorkers,
+      Tools: extraService.tools ?? [],
     })),
     // TransportationFees: packageById?.data?.transportationFees?.map((trans) => ({
     //   Fee: trans.fee,
@@ -173,6 +180,8 @@ export default function PackageForm() {
           NumberofRooms: "",
           NumberofWorkers: "",
           Price: "",
+          ShowInApp: true,
+          ShowInDashboard: true,
           CleaningAreaDetails: [],
           ExtraServices: [],
           // TransportationFees: [
@@ -282,6 +291,7 @@ export default function PackageForm() {
       Name: "",
       Price: 0,
       numberOfWorkers: "",
+      Tools: [],
     });
   };
 
@@ -328,6 +338,13 @@ export default function PackageForm() {
         ]),
       ),
     );
+  }, [packageById?.data?.id]);
+
+  // ── Unit scenarios the package is offered for (each with its price rule) ──
+  const [unitScenarios, setUnitScenarios] = useState<packageUnitScenarioProps[]>([]);
+  useEffect(() => {
+    setUnitScenarios(packageById?.data?.unitScenarios ?? []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [packageById?.data?.id]);
 
   const quantityOf = (toolId: string | number) =>
@@ -380,11 +397,29 @@ export default function PackageForm() {
     const payload = {
       ...data,
       Rules: data.Rules?.map((item) => item.value),
+      // Each extra service sends its items; the flag makes an empty list mean "none"
+      ReplaceExtraServiceTools: true,
+      ExtraServices: data.ExtraServices?.map((extraService) => ({
+        ...extraService,
+        Tools: (extraService.Tools ?? []).map((line) => ({
+          ToolId: line.toolId,
+          Quantity: line.quantity ?? 0,
+          QuantityPerWorker: line.quantityPerWorker ?? 0,
+        })),
+      })),
       // Quantities of the items the package carries; the API treats a missing one as 1
       ToolQuantities: selectedItems.map((item) => ({
         ToolId: item.id,
         Quantity: quantityOf(item.id).quantity,
         QuantityPerWorker: quantityOf(item.id).quantityPerWorker,
+      })),
+      // Always replace: form data can't carry an empty list, so this is how "none" is sent
+      ReplaceUnitScenarios: true,
+      UnitScenarios: unitScenarios.map((item) => ({
+        UnitScenarioId: item.unitScenarioId,
+        IsPriceCustomizable: item.isPriceCustomizable,
+        // left out when empty: the scenario then uses the package price
+        ...(item.price != null ? { Price: item.price } : {}),
       })),
     };
 
@@ -400,8 +435,19 @@ export default function PackageForm() {
             Object.entries(item).forEach(([subKey, subValue]) => {
               if (Array.isArray(subValue)) {
                 // Nested arrays (e.g. CleaningAreaServiceIds) ->
-                // key[index].subKey[subIndex]
+                // key[index].subKey[subIndex]; objects (extra service Tools) ->
+                // key[index].subKey[subIndex].field
                 subValue.forEach((sub, subIndex) => {
+                  if (sub !== null && typeof sub === "object") {
+                    Object.entries(sub).forEach(([field, fieldValue]) => {
+                      if (fieldValue === null || fieldValue === undefined) return;
+                      formattedData.append(
+                        `${key}[${index}].${subKey}[${subIndex}].${field}`,
+                        String(fieldValue),
+                      );
+                    });
+                    return;
+                  }
                   formattedData.append(
                     `${key}[${index}].${subKey}[${subIndex}]`,
                     String(sub),
@@ -1302,6 +1348,54 @@ export default function PackageForm() {
 
               <hr className="col-span-full my-2 border-[#C4C4C4]" />
 
+              {/* Where the package is offered: customer application and/or dashboard */}
+              <div className="col-span-full">
+                <label className="capitalize font-medium block mb-1">
+                  {t("PACKAGE_SHOW_IN")}
+                </label>
+                <div className="flex flex-wrap gap-6">
+                  <Controller
+                    control={control}
+                    name="ShowInApp"
+                    render={({ field }) => (
+                      <Checkbox
+                        checked={!!field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      >
+                        {t("PACKAGE_SHOW_IN_APP")}
+                      </Checkbox>
+                    )}
+                  />
+                  <Controller
+                    control={control}
+                    name="ShowInDashboard"
+                    render={({ field }) => (
+                      <Checkbox
+                        checked={!!field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      >
+                        {t("PACKAGE_SHOW_IN_DASHBOARD")}
+                      </Checkbox>
+                    )}
+                  />
+                </div>
+                <p className="text-xs text-gray-400 mt-1">
+                  {t("PACKAGE_SHOW_IN_HINT")}
+                </p>
+              </div>
+
+              <hr className="col-span-full my-2 border-[#C4C4C4]" />
+
+              {/* Unit scenarios (category / sub category of the unit details) */}
+              <PackageUnitScenarios
+                t={t}
+                lang={lang}
+                value={unitScenarios}
+                onChange={setUnitScenarios}
+              />
+
+              <hr className="col-span-full my-2 border-[#C4C4C4]" />
+
               {/* Cleaning Areas */}
 
               <section className="cleaning-area-wrapper col-span-full">
@@ -1749,6 +1843,28 @@ export default function PackageForm() {
                             icon={<BiTrash size={35} />}
                           />
                         </div>
+                      </div>
+
+                      {/* Tools / supplies / machines this extra service brings, like its workers */}
+                      <div className="mt-3">
+                        <label className="block mb-1 font-medium capitalize">
+                          {t("EXTRA_SERVICE_TOOLS")}
+                        </label>
+                        <p className="text-xs text-gray-400 mb-2">
+                          {t("EXTRA_SERVICE_TOOLS_HINT")}
+                        </p>
+                        <Controller
+                          control={control}
+                          name={`ExtraServices.${index}.Tools`}
+                          render={({ field }) => (
+                            <ExtraToolsPicker
+                              value={field.value ?? []}
+                              onChange={field.onChange}
+                              lang={lang}
+                              showPerWorker
+                            />
+                          )}
+                        />
                       </div>
                     </div>
                   ))}

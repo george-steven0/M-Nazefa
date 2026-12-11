@@ -6,7 +6,10 @@ import type {
   APIErrorProps,
   reservationCustomerDataProps,
   reservationFormProps,
+  unitScenarioTreeNode,
 } from "../../../components/Utilities/Types/types";
+import UnitScenarioWizard from "./unitScenarioWizard";
+import { useGetUnitScenarioPackagesQuery } from "../../../components/APIs/UnitScenario/UNIT_SCENARIO_QUERY";
 import {
   Button,
   Checkbox,
@@ -34,6 +37,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { useAppSelector } from "../../../components/APIs/store";
 import { FaMinus, FaPlus } from "react-icons/fa";
 import ExtraPackage from "./packageComponent";
+import ExtraToolsPicker from "../../../components/Common/ExtraToolsPicker/extraToolsPicker";
 import ReservationSummary from "./reservationSummary";
 import TextArea from "antd/es/input/TextArea";
 import {
@@ -216,11 +220,46 @@ const ReservationForm = () => {
   // all packages (filtered by the selected service when present)
   const {
     data: packages,
-    isLoading: packagesLoading,
-    isFetching: packagesIsFetching,
+    isLoading: allPackagesLoading,
+    isFetching: allPackagesIsFetching,
   } = useGetAllPackagesListQuery(
     serviceTypeId != null ? { serviceTypeId } : undefined,
   );
+
+  // Unit details (wizard): the chosen leaf narrows the packages and sets their price rule
+  const [unitScenario, setUnitScenario] = useState<unitScenarioTreeNode | null>(
+    null,
+  );
+  const {
+    data: scenarioPackages,
+    isLoading: scenarioPackagesLoading,
+    isFetching: scenarioPackagesIsFetching,
+  } = useGetUnitScenarioPackagesQuery(
+    unitScenario
+      ? { unitScenarioId: unitScenario.id, serviceId: serviceTypeId }
+      : skipToken,
+  );
+  const packagesLoading =
+    allPackagesLoading || (!!unitScenario && scenarioPackagesLoading);
+  const packagesIsFetching =
+    allPackagesIsFetching || (!!unitScenario && scenarioPackagesIsFetching);
+
+  const packageOptions: { value: string | number; label: string }[] = unitScenario
+    ? (scenarioPackages?.data ?? []).map((pkg) => ({
+        value: pkg.packageId,
+        label: (lang === "en" ? pkg.title : pkg.arTitle || pkg.title) ?? "",
+      }))
+    : (packages?.data ?? []).map((pkg) => ({
+        value: pkg.id ?? "",
+        label: lang === "en" ? pkg.name : pkg.arName,
+      }));
+
+  const scenarioPackageOf = (packageId: string | number | undefined) =>
+    unitScenario
+      ? scenarioPackages?.data?.find(
+          (pkg) => String(pkg.packageId) === String(packageId),
+        )
+      : undefined;
 
   // console.log(serviceTypeId);
   
@@ -279,10 +318,30 @@ const ReservationForm = () => {
   // selected packages (and everything attached to them) no longer apply.
   const handleServiceTypeChange = (value?: string | number | null) => {
     setServiceTypeId(value ?? null);
+    clearSelectedPackages();
+  };
+
+  const clearSelectedPackages = () => {
     packagesFields.forEach((_, index) => {
       setValue(`addReservationPackagesDtos.${index}.packageId`, "");
       handlePackageChange(index);
     });
+  };
+
+  // Answers changed: the packages (and prices) picked for the old answers no longer apply.
+  // The first call in edit mode just restores the stored answers, so the booked packages stay.
+  const unitRestored = useRef(false);
+  const handleUnitScenarioChange = (leaf: unitScenarioTreeNode | null) => {
+    const isRestore =
+      isEditMode &&
+      !unitRestored.current &&
+      leaf?.id === reservationDetails?.data?.unitScenarioId;
+    if (leaf) unitRestored.current = true;
+    if (leaf?.id === unitScenario?.id) return;
+    setUnitScenario(leaf);
+    if (!isRestore) clearSelectedPackages();
+    if (leaf?.marksRodents) setValue("rodents", "true");
+    if (leaf?.marksInsects) setValue("insects", "true");
   };
   // console.log(packages);
 
@@ -346,6 +405,7 @@ const ReservationForm = () => {
         discountType: d.discountType ?? "None",
         discountValue: d.discountValue ?? null,
         discountReason: d.discountReason ?? "",
+        extraTools: d.extraTools ?? [],
       } as unknown as reservationFormProps);
 
       // Pre-select the service unit type so it displays (and filters the
@@ -388,6 +448,13 @@ const ReservationForm = () => {
       rodents: data?.rodents === "true",
       totalReservationAmount: reservationTotal,
       serviceTypeId: serviceTypeId,
+      unitScenarioId: unitScenario?.id ?? null,
+      // Always sent: on edit the list replaces what the reservation had (empty = none)
+      extraTools: (data.extraTools ?? []).map((line) => ({
+        toolId: line.toolId,
+        quantity: line.quantity || 1,
+        price: line.price ?? 0,
+      })),
       // Admins send the discount ("None" removes it); others send nothing so the
       // backend keeps whatever discount the reservation already has.
       discountType: canManageDiscount ? (data.discountType ?? "None") : null,
@@ -1620,6 +1687,22 @@ const ReservationForm = () => {
                   />
                 </div>
 
+                <UnitScenarioWizard
+                  t={t}
+                  lang={lang}
+                  serviceTypeId={serviceTypeId}
+                  initialAnswers={reservationDetails?.data?.unitAnswers}
+                  onChange={handleUnitScenarioChange}
+                />
+                {unitScenario &&
+                  !packagesLoading &&
+                  !packagesIsFetching &&
+                  packageOptions.length === 0 && (
+                    <p className="col-span-full text-sm text-mainRed">
+                      {t("UNIT_SCENARIO_NO_PACKAGES")}
+                    </p>
+                  )}
+
                 <div className="package-dropdown-wrapper flex flex-col gap-5 w-full col-span-full">
                   {packagesFields.map((field, index) => (
                     <section
@@ -1683,15 +1766,7 @@ const ReservationForm = () => {
                                             .toLowerCase()
                                             .includes(input.toLowerCase())
                                         }
-                                        options={
-                                          packages?.data?.map((pkg) => ({
-                                            value: pkg.id,
-                                            label:
-                                              lang === "en"
-                                                ? pkg.name
-                                                : pkg.arName,
-                                          })) || []
-                                        }
+                                        options={packageOptions}
                                       />
                                     )}
                                   />
@@ -1705,6 +1780,11 @@ const ReservationForm = () => {
                                 errors={errors}
                                 watch={watch}
                                 setValue={setValue}
+                                scenarioPackage={scenarioPackageOf(
+                                  watch(
+                                    `addReservationPackagesDtos.${index}.packageId`,
+                                  ),
+                                )}
                               />
                             ),
                           },
@@ -1728,6 +1808,28 @@ const ReservationForm = () => {
                     </section>
                   ))}
                 </div>
+              </section>
+
+              {/* ── Tools / supplies / machines added on top of the packages ── */}
+              <section className="extra-tools-wrapper">
+                <h2 className="text-lg font-semibold text-[#1D1B1B] capitalize mb-1">
+                  {t("RESERVATION_EXTRA_TOOLS")}
+                </h2>
+                <p className="text-xs text-gray-400 mb-2">
+                  {t("RESERVATION_EXTRA_TOOLS_HINT")}
+                </p>
+                <Controller
+                  control={control}
+                  name="extraTools"
+                  render={({ field }) => (
+                    <ExtraToolsPicker
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                      lang={lang}
+                      showPrice
+                    />
+                  )}
+                />
               </section>
 
               {/* ── Discount on the reservation total (admins only) ───────── */}

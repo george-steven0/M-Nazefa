@@ -278,6 +278,26 @@ const ViewPackage = () => {
                         <span className="flex items-center gap-1">
                           <HiOutlineUserGroup /> {item?.numberOfWorkers}
                         </span>
+                        {item?.tools?.length ? (
+                          <span className="text-xs normal-case">
+                            (+{" "}
+                            {item.tools
+                              .map(
+                                (tool) =>
+                                  `${tool.quantity}${
+                                    tool.quantityPerWorker
+                                      ? ` + ${tool.quantityPerWorker}/${t("WORKER")}`
+                                      : ""
+                                  } ${
+                                    (lang === "ar"
+                                      ? tool.arName || tool.name
+                                      : tool.name) ?? ""
+                                  }`,
+                              )
+                              .join("، ")}
+                            )
+                          </span>
+                        ) : null}
                       </Tag>
                     ))}
                   </div>

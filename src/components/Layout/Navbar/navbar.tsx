@@ -192,6 +192,14 @@ const Navbar = ({
             ],
           },
           {
+            id: "unit_scenarios",
+            name: t("UNIT_SCENARIOS"),
+            path: "/unit_scenarios",
+            icon: <MdOutlineCleaningServices />,
+            iconType: "fontIcon",
+            permissions: [PERMISSIONS.EDIT_PACKAGE_TYPE],
+          },
+          {
             id: "tools",
             name: t("TOOLS"),
             path: "/tools",
