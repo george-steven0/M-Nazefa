@@ -29,6 +29,12 @@ const leadsQuery = API.injectEndpoints({
       providesTags: ["leads"],
     }),
 
+    // Employees who added leads, for the list's filter
+    getLeadCreators: builder.query<SingleAPIResponse<{ id: string; name: string }[]>, void>({
+      query: () => ({ url: "/Lead/GetLeadCreators", method: "GET" }),
+      providesTags: ["leads"],
+    }),
+
     getLeadById: builder.query<SingleAPIResponse<leadProps>, { id: string }>({
       query: ({ id }) => ({ url: "/Lead/GetLeadById", method: "GET", headers: { id } }),
       providesTags: ["leads"],
@@ -54,6 +60,7 @@ const leadsQuery = API.injectEndpoints({
 export const {
   useGetAllLeadsQuery,
   useGetLeadByIdQuery,
+  useGetLeadCreatorsQuery,
   useAddLeadMutation,
   useEditLeadMutation,
   useDeleteLeadMutation,

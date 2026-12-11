@@ -826,6 +826,8 @@ export type leadFilterProps = {
   areaId?: number;
   unitScenarioId?: number;
   packageId?: number;
+  /** User id of the employee who added the lead */
+  createdBy?: string;
   /** Day the lead was added, YYYY-MM-DD */
   createdFrom?: string;
   createdTo?: string;

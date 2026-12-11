@@ -23,6 +23,7 @@ import { useAppSelector } from "../../components/APIs/store";
 import {
   useDeleteLeadMutation,
   useGetAllLeadsQuery,
+  useGetLeadCreatorsQuery,
 } from "../../components/APIs/Leads/LEADS_QUERY";
 import {
   useGetAllPackagesListQuery,
@@ -152,6 +153,7 @@ export default function Leads() {
   );
   const { data: unitScenarios } = useGetUnitScenarioLeavesQuery();
   const { data: packages } = useGetAllPackagesListQuery(undefined);
+  const { data: creators } = useGetLeadCreatorsQuery();
 
   const changeFilters = (changes: leadFilters) =>
     setFilters((prev) => ({ ...prev, ...changes }));
@@ -416,6 +418,19 @@ export default function Leads() {
               value: Number(item.id),
               label: localName(item.name, item.arName),
             }))}
+          />
+        </div>
+        <div>
+          <label>{t("CREATED_BY")}</label>
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            value={filters.createdBy}
+            onChange={(createdBy?: string) => changeFilters({ createdBy })}
+            options={creators?.data?.map((user) => ({ value: user.id, label: user.name }))}
           />
         </div>
         <div className="col-span-2 sm:col-span-1">
