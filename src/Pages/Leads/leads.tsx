@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
-import { Button, Popconfirm, Popover, Select, Tag, type TableProps } from "antd";
-import dayjs from "dayjs";
+import {
+  Button,
+  DatePicker,
+  Popconfirm,
+  Popover,
+  Select,
+  Tag,
+  type TableProps,
+} from "antd";
+import { skipToken } from "@reduxjs/toolkit/query";
+import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AiOutlineDelete, AiOutlineEye } from "react-icons/ai";
@@ -15,8 +24,14 @@ import {
   useDeleteLeadMutation,
   useGetAllLeadsQuery,
 } from "../../components/APIs/Leads/LEADS_QUERY";
+import {
+  useGetAllPackagesListQuery,
+  useGetAreasQuery,
+  useGetCitiesQuery,
+} from "../../components/APIs/Seeders/SEEDERS_RTK_QUERY";
+import { useGetUnitScenarioLeavesQuery } from "../../components/APIs/UnitScenario/UNIT_SCENARIO_QUERY";
 import { fullDateFormat, handleApiError } from "../../components/Utilities/helper";
-import type { leadProps } from "../../components/Utilities/Types/types";
+import type { leadFilterProps, leadProps } from "../../components/Utilities/Types/types";
 import { isAdmin, isSuperAdmin } from "../../Utilities/utilities";
 import LeadForm from "./Components/leadForm";
 
@@ -105,6 +120,16 @@ const Notes = ({ text }: { text?: string | null }) => {
 };
 
 type leadStatus = "open" | "converted" | "all";
+type leadFilters = Omit<leadFilterProps, "page" | "size" | "search" | "isConverted">;
+
+const { RangePicker } = DatePicker;
+
+// The API takes days, not instants
+const toDay = (date?: Dayjs | null) => date?.format("YYYY-MM-DD");
+const toRange = (from?: string, to?: string): [Dayjs | null, Dayjs | null] => [
+  from ? dayjs(from) : null,
+  to ? dayjs(to) : null,
+];
 
 // العملاء المحتملون: people who only gave the basics, until they complete a profile
 export default function Leads() {
@@ -113,18 +138,37 @@ export default function Leads() {
   const [status, setStatus] = useState<leadStatus>("open");
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
   const [form, setForm] = useState<{ open: boolean; lead?: leadProps }>({ open: false });
-  const { SearchBox, debounceValue } = useSearchBox({ placeholder: t("SEARCH_LEADS") });
+  const [filters, setFilters] = useState<leadFilters>({});
+  const { SearchBox, debounceValue, resetSearch } = useSearchBox({ placeholder: t("SEARCH_LEADS") });
   const search = debounceValue.trim();
 
   useEffect(() => {
     setPagination((prev) => ({ ...prev, current: 1 }));
-  }, [search, status]);
+  }, [search, status, filters]);
+
+  const { data: cities } = useGetCitiesQuery({});
+  const { data: areas, isFetching: areasLoading } = useGetAreasQuery(
+    filters.cityId ? { cityId: String(filters.cityId) } : skipToken,
+  );
+  const { data: unitScenarios } = useGetUnitScenarioLeavesQuery();
+  const { data: packages } = useGetAllPackagesListQuery(undefined);
+
+  const changeFilters = (changes: leadFilters) =>
+    setFilters((prev) => ({ ...prev, ...changes }));
+  const hasFilters =
+    !!search || status !== "open" || Object.values(filters).some((value) => value !== undefined);
+  const resetFilters = () => {
+    resetSearch();
+    setStatus("open");
+    setFilters({});
+  };
 
   const { data: leads, isFetching } = useGetAllLeadsQuery({
     page: pagination.current,
     size: pagination.pageSize,
     search,
     isConverted: status === "all" ? undefined : status === "converted",
+    ...filters,
   });
 
   const localName = (name?: string | null, arName?: string | null) =>
@@ -259,18 +303,150 @@ export default function Leads() {
         />
       </section>
 
-      <section className="my-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="w-fit md:min-w-[400px]">{SearchBox()}</div>
-        <Select<leadStatus>
-          className="min-w-[180px] h-10"
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: "open", label: t("LEAD_OPEN") },
-            { value: "converted", label: t("LEAD_CONVERTED") },
-            { value: "all", label: t("ALL_STATUSES") },
-          ]}
-        />
+      <section className="my-8 grid grid-cols-2 items-end gap-4 lg:grid-cols-4 [&_label]:mb-1 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:capitalize">
+        <div className="col-span-2">{SearchBox()}</div>
+        <div>
+          <label>{t("STATUS")}</label>
+          <Select<leadStatus>
+            className="w-full"
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: "open", label: t("LEAD_OPEN") },
+              { value: "converted", label: t("LEAD_CONVERTED") },
+              { value: "all", label: t("ALL_STATUSES") },
+            ]}
+          />
+        </div>
+        <div>
+          <label>{t("LEAD_CUSTOMER_KIND")}</label>
+          <Select
+            allowClear
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            value={filters.isOldCustomer}
+            onChange={(isOldCustomer?: boolean) => changeFilters({ isOldCustomer })}
+            options={[
+              { value: false, label: t("LEAD_NEW_CUSTOMER") },
+              { value: true, label: t("LEAD_OLD_CUSTOMER") },
+            ]}
+          />
+        </div>
+        <div>
+          <label>{t("LEAD_REQUEST_KIND")}</label>
+          <Select
+            allowClear
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            value={filters.isReservation}
+            onChange={(isReservation?: boolean) => changeFilters({ isReservation })}
+            options={[
+              { value: false, label: t("LEAD_INQUIRY") },
+              { value: true, label: t("LEAD_RESERVATION") },
+            ]}
+          />
+        </div>
+        <div>
+          <label>{t("CITY")}</label>
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            value={filters.cityId}
+            onChange={(cityId?: number) => changeFilters({ cityId, areaId: undefined })}
+            options={cities?.data?.map((city) => ({
+              value: Number(city.id),
+              label: localName(city.name, city.arName),
+            }))}
+          />
+        </div>
+        <div>
+          <label>{t("AREA")}</label>
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            disabled={!filters.cityId}
+            loading={areasLoading}
+            value={filters.areaId}
+            onChange={(areaId?: number) => changeFilters({ areaId })}
+            options={
+              // While another city's areas load, don't offer the previous ones
+              areasLoading
+                ? []
+                : areas?.data?.map((area) => ({
+                    value: Number(area.id),
+                    label: localName(area.name, area.arName),
+                  }))
+            }
+          />
+        </div>
+        <div>
+          <label>{t("UNIT_DETAILS")}</label>
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            popupMatchSelectWidth={false}
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            value={filters.unitScenarioId}
+            onChange={(unitScenarioId?: number) => changeFilters({ unitScenarioId })}
+            options={unitScenarios?.data?.map((item) => ({
+              value: Number(item.id),
+              label: localName(item.path, item.arPath),
+            }))}
+          />
+        </div>
+        <div>
+          <label>{t("PACKAGE")}</label>
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            className="w-full"
+            placeholder={t("EXPENSES_FILTER_ALL")}
+            value={filters.packageId}
+            onChange={(packageId?: number) => changeFilters({ packageId })}
+            options={packages?.data?.map((item) => ({
+              value: Number(item.id),
+              label: localName(item.name, item.arName),
+            }))}
+          />
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <label>{t("CREATION_DATE")}</label>
+          <RangePicker
+            className="w-full"
+            format="DD/MM/YYYY"
+            placeholder={[t("START_DATE"), t("END_DATE")]}
+            allowEmpty={[true, true]}
+            value={toRange(filters.createdFrom, filters.createdTo)}
+            onChange={(days) =>
+              changeFilters({ createdFrom: toDay(days?.[0]), createdTo: toDay(days?.[1]) })
+            }
+          />
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <label>{t("LEAD_PREFERRED_DAYS")}</label>
+          <RangePicker
+            className="w-full"
+            format="DD/MM/YYYY"
+            placeholder={[t("START_DATE"), t("END_DATE")]}
+            allowEmpty={[true, true]}
+            value={toRange(filters.preferredFrom, filters.preferredTo)}
+            onChange={(days) =>
+              changeFilters({ preferredFrom: toDay(days?.[0]), preferredTo: toDay(days?.[1]) })
+            }
+          />
+        </div>
+        <Button className="w-fit" disabled={!hasFilters} onClick={resetFilters}>
+          {t("RESET")}
+        </Button>
       </section>
 
       <section className="mt-8">{renderDataTable()}</section>

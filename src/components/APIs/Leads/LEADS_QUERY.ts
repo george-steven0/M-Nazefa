@@ -10,7 +10,7 @@ import { API } from "../apiSlice";
 const leadsQuery = API.injectEndpoints({
   endpoints: (builder) => ({
     getAllLeads: builder.query<APIResponse<leadProps>, leadFilterProps>({
-      query: ({ page, size, search, isConverted }) => ({
+      query: ({ page, size, search, ...filters }) => ({
         url: "/Lead/GetAllLeads",
         method: "GET",
         headers: {
@@ -18,7 +18,12 @@ const leadsQuery = API.injectEndpoints({
           NumberOfItemsPerPage: String(size),
           // Headers can't carry Arabic text
           ...(search ? { SearchTerm: encodeURIComponent(search) } : {}),
-          ...(isConverted === undefined ? {} : { IsConverted: String(isConverted) }),
+          // isConverted, cityId, createdFrom... : the API reads them by name, in any letter case
+          ...Object.fromEntries(
+            Object.entries(filters)
+              .filter(([, value]) => value !== undefined)
+              .map(([name, value]) => [name, String(value)]),
+          ),
         },
       }),
       providesTags: ["leads"],

@@ -37,6 +37,7 @@ export const useSearchBox = ({ placeholder }: searchBoxProps = {}) => {
       <Input
         placeholder={placeholder ?? t("SEARCH")}
         allowClear
+        value={searchValue}
         onChange={handleSearchChange}
         className="py-2"
       />
@@ -47,5 +48,10 @@ export const useSearchBox = ({ placeholder }: searchBoxProps = {}) => {
     </Space.Compact>
   );
 
-  return { debounceValue, SearchBox };
+  const resetSearch = () => {
+    setSearchValue("");
+    setdebounceValue("");
+  };
+
+  return { debounceValue, SearchBox, resetSearch };
 };

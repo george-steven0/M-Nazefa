@@ -820,6 +820,18 @@ export type leadFilterProps = {
   size: number;
   search?: string;
   isConverted?: boolean;
+  isOldCustomer?: boolean;
+  isReservation?: boolean;
+  cityId?: number;
+  areaId?: number;
+  unitScenarioId?: number;
+  packageId?: number;
+  /** Day the lead was added, YYYY-MM-DD */
+  createdFrom?: string;
+  createdTo?: string;
+  /** Any of the lead's preferred days is in this range, YYYY-MM-DD */
+  preferredFrom?: string;
+  preferredTo?: string;
 };
 
 export type expensesItemProps = {
