@@ -174,6 +174,7 @@ const ClientForm = () => {
       middleName: leadNames.length > 2 ? leadNames[1] : "",
       lastName: leadNames.slice(leadNames.length > 2 ? 2 : 1).join(" "),
       generalNotes: lead.generalNotes ?? "",
+      isOld: lead.isOldCustomer,
     }),
     whatsAppCountry: DEFAULT_COUNTRY,
     whatsAppNumber: "",

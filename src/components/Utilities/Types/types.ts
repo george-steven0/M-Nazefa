@@ -777,6 +777,14 @@ export type leadFormProps = {
   generalNotes: string;
   /** التقسيمة: how the home is laid out */
   layoutNotes: string;
+  isOldCustomer: boolean;
+  /** true: wants to book, false: only asking */
+  isReservation: boolean;
+  /** YYYY-MM-DD */
+  preferredDays: string[];
+  /** Last level of the unit details questions (optional) */
+  unitScenarioId: number | null;
+  packageId: number | null;
 };
 
 export type leadProps = {
@@ -791,6 +799,15 @@ export type leadProps = {
   areaArName?: string | null;
   generalNotes?: string | null;
   layoutNotes?: string | null;
+  isOldCustomer: boolean;
+  isReservation: boolean;
+  preferredDays: string[];
+  unitScenarioId?: number | null;
+  unitAnswers?: unitAnswerProps[] | null;
+  packageId?: number | null;
+  packageTitle?: string | null;
+  packageArTitle?: string | null;
+  estimatedPrice?: number | null;
   isConverted: boolean;
   customerId?: number | null;
   convertedDate?: string | null;
@@ -886,6 +903,8 @@ export type unitScenarioPackageProps = {
   arTitle?: string | null;
   /** Price the reservation should use (scenario price, else the package price) */
   price?: number | null;
+  /** Price after the package's own discount */
+  estimatedPrice?: number | null;
   isPriceCustomizable: boolean;
 };
 

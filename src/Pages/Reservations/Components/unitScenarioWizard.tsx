@@ -15,6 +15,8 @@ type Props = {
   initialAnswers?: unitAnswerProps[] | null;
   /** Called with the chosen leaf, or null while the answers are incomplete */
   onChange: (leaf: unitScenarioTreeNode | null) => void;
+  /** Shown until the last question is answered */
+  incompleteHint?: string;
 };
 
 /**
@@ -27,6 +29,7 @@ export default function UnitScenarioWizard({
   serviceTypeId,
   initialAnswers,
   onChange,
+  incompleteHint,
 }: Props) {
   const { data, isLoading, isFetching } = useGetUnitScenarioTreeQuery(
     serviceTypeId != null ? { serviceId: serviceTypeId } : undefined,
@@ -154,7 +157,7 @@ export default function UnitScenarioWizard({
             )}
           </>
         ) : (
-          <Tag color="gold">{t("UNIT_SCENARIO_ANSWER_ALL")}</Tag>
+          <Tag color="gold" className="whitespace-normal">{incompleteHint ?? t("UNIT_SCENARIO_ANSWER_ALL")}</Tag>
         )}
       </div>
     </div>

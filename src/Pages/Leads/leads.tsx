@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Popconfirm, Popover, Select, Tag, type TableProps } from "antd";
+import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AiOutlineDelete, AiOutlineEye } from "react-icons/ai";
@@ -140,6 +141,57 @@ export default function Leads() {
     },
     { title: t("CITY"), key: "city", render: (_, lead) => localName(lead.cityName, lead.cityArName) },
     { title: t("AREA"), key: "area", render: (_, lead) => localName(lead.areaName, lead.areaArName) },
+    {
+      title: t("LEAD_REQUEST_KIND"),
+      key: "kind",
+      render: (_, lead) => (
+        <div className="flex flex-col items-start gap-1">
+          <Tag color={lead.isReservation ? "blue" : "default"}>
+            {t(lead.isReservation ? "LEAD_RESERVATION" : "LEAD_INQUIRY")}
+          </Tag>
+          <Tag color={lead.isOldCustomer ? "purple" : "default"}>
+            {t(lead.isOldCustomer ? "LEAD_OLD_CUSTOMER" : "LEAD_NEW_CUSTOMER")}
+          </Tag>
+        </div>
+      ),
+    },
+    {
+      title: t("UNIT_DETAILS"),
+      key: "unitDetails",
+      render: (_, lead) =>
+        lead.unitAnswers?.length ? (
+          <div className="min-w-[180px]">
+            <p>
+              {lead.unitAnswers
+                .map((answer) => localName(answer.name, answer.arName))
+                .join(" › ")}
+            </p>
+            {lead.packageId ? (
+              <p className="font-medium">
+                {localName(lead.packageTitle, lead.packageArTitle)}
+                {lead.estimatedPrice != null &&
+                  ` (≈ ${lead.estimatedPrice.toLocaleString("en-US")} ${t("EGP")})`}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          t("NA")
+        ),
+    },
+    {
+      title: t("LEAD_PREFERRED_DAYS"),
+      key: "preferredDays",
+      render: (_, lead) =>
+        lead.preferredDays?.length ? (
+          <div className="flex max-w-[220px] flex-wrap gap-1">
+            {lead.preferredDays.map((day) => (
+              <Tag key={day}>{dayjs(day).format("DD/MM/YYYY")}</Tag>
+            ))}
+          </div>
+        ) : (
+          t("NA")
+        ),
+    },
     {
       title: t("LEAD_GENERAL_NOTES"),
       dataIndex: "generalNotes",
