@@ -536,10 +536,14 @@ export type reservationDetailsData = {
   getPackageDtoList: {
     count: number;
     packageAmount: number;
+    /** Package (after its discount) + extra services, as booked */
+    totalAmount?: number | null;
     reservationPackageExtraServices: {
       id: number;
       service: string;
+      arName?: string | null;
       price: number;
+      numberOfWorkers?: number;
     }[];
     getPackageDto: {
       id: number;
@@ -702,6 +706,8 @@ export type holdReservationProps = {
 };
 
 export type serviceFormProps = {
+  /** Services list only: false = nothing to book from the dashboard */
+  hasDashboardPackages?: boolean;
   id?: string | number | null;
   title?: string;
   arTitle?: string;
@@ -709,6 +715,7 @@ export type serviceFormProps = {
   package?: string;
   isActive?:boolean
   isConfirmed?: boolean;
+  reservationDate?: string;
   onSpot?: boolean;
   complaintsCount?: number;
   /** Net paid (payments - refunds); returned to the wallet when cancelled */

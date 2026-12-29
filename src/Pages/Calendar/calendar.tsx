@@ -24,6 +24,7 @@ import { LuChevronLeft, LuChevronRight, LuCalendarPlus } from "react-icons/lu";
 import Title from "../../components/Common/Title/title";
 import { useAppSelector } from "../../components/APIs/store";
 import { useGetReservationsCalendarQuery } from "../../components/APIs/Reservations/RESERVATION_QUERY";
+import { isReservationClosed } from "../../components/Utilities/helper";
 import type { calendarReservationProps } from "../../components/Utilities/Types/types";
 import { isAdmin, isSuperAdmin } from "../../Utilities/utilities";
 import CancelReservationModal from "../Reservations/Components/cancelReservationModal";
@@ -319,7 +320,14 @@ const CalendarPage = () => {
                 type="primary"
                 icon={<BiEdit size={16} />}
                 onClick={handleEdit}
-                disabled={selected.isActive === false}
+                disabled={
+                  selected.isActive === false || isReservationClosed(selected)
+                }
+                title={
+                  isReservationClosed(selected)
+                    ? t("DONE_CANNOT_EDIT")
+                    : undefined
+                }
                 className="bg-mainColor border-none hover:bg-mainColor/90!"
               >
                 {t("EDIT_RESERVATION")}

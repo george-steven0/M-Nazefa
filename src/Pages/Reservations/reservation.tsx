@@ -32,7 +32,7 @@ import { cancellationInfo } from "./Components/cancellationInfo";
 import FeedbackForm from "../ReservationFeedback/Components/feedbackForm";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
-import { handleApiError } from "../../components/Utilities/helper";
+import { handleApiError, isReservationClosed } from "../../components/Utilities/helper";
 import { useAppSelector } from "../../components/APIs/store";
 import { BsBoxSeam } from "react-icons/bs";
 import { isAdmin, isSuperAdmin } from "../../Utilities/utilities";
@@ -44,6 +44,7 @@ const Actions = ({ data }: { data: serviceFormProps }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const isCancelled = data?.isActive === false;
+  const isClosed = isReservationClosed(data);
   const handleNavigateEdit = () => {
     navigate(`edit-reservation?id=${data?.id}`);
     // console.log(data);
@@ -54,12 +55,20 @@ const Actions = ({ data }: { data: serviceFormProps }) => {
   };
   return (
     <div className="flex items-center gap-2">
-      <Tooltip title={isCancelled ? t("CANCELLED_CANNOT_EDIT") : undefined}>
+      <Tooltip
+        title={
+          isCancelled
+            ? t("CANCELLED_CANNOT_EDIT")
+            : isClosed
+              ? t("DONE_CANNOT_EDIT")
+              : undefined
+        }
+      >
         <Button
           shape="circle"
           className="hover:bg-mainColor/60 hover:text-white hover:border-transparent size-10 [&>span]:flex [&>span]:items-center"
           onClick={handleNavigateEdit}
-          disabled={isCancelled}
+          disabled={isCancelled || isClosed}
           icon={<BiEdit size={20} />}
         />
       </Tooltip>

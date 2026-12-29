@@ -450,12 +450,12 @@ const AddEmployee = () => {
               <Controller
                 control={control}
                 name="Role"
-                // rules={{
-                //   required: {
-                //     value: true,
-                //     message: t("REQUIRED"),
-                //   },
-                // }}
+                rules={{
+                  required: {
+                    value: true,
+                    message: t("REQUIRED"),
+                  },
+                }}
                 render={({ field }) => (
                   <Select
                     {...field}

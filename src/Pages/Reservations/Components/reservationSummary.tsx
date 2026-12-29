@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useWatch, type Control } from "react-hook-form";
-import type { reservationFormProps } from "../../../components/Utilities/Types/types";
+import type {
+  reservationDetailsData,
+  reservationFormProps,
+} from "../../../components/Utilities/Types/types";
+import {
+  findBookedPackage,
+  getPackagePrice,
+  withBookedExtras,
+} from "./reservationTotals";
 import { skipToken } from "@reduxjs/toolkit/query";
 import {
   useGetAllPackagesExtraServiceQuery,
@@ -19,12 +27,15 @@ type PackageSummaryRowProps = {
     index: number,
     data: { total: number; workers: number },
   ) => void;
+  /** Edit mode: what the reservation already has */
+  bookedPackages?: reservationDetailsData["getPackageDtoList"];
 };
 
 function PackageSummaryRow({
   index,
   control,
   onUpdateRow,
+  bookedPackages,
 }: PackageSummaryRowProps) {
   const { lang } = useAppSelector((state) => state?.lang);
   const { t } = useTranslation();
@@ -59,32 +70,17 @@ function PackageSummaryRow({
   const pkg = packageById?.data;
 
   // ── Discount calculation ──────────────────────────────────────────────────
-  let basePrice = 0;
-  let discount = 0;
-  let isPercentage = false;
-  let discountAmount = 0;
-  let priceAfterDiscount = 0;
-
-  if (pkg) {
-    basePrice =
-      packageAmount !== "" && packageAmount != null
-        ? Number(packageAmount) || 0
-        : Number(pkg.price) || 0;
-    discount = Number(pkg.discount) || 0;
-    const rawIsPercentage: unknown =
-      pkg.isPercentage ?? (pkg as { IsPercentage?: unknown }).IsPercentage;
-    isPercentage = rawIsPercentage === true || rawIsPercentage === "true";
-
-    priceAfterDiscount = basePrice;
-    if (discount > 0) {
-      if (isPercentage) {
-        discountAmount = (basePrice * discount) / 100;
-      } else {
-        discountAmount = discount;
-      }
-      priceAfterDiscount = Math.max(0, basePrice - discountAmount);
-    }
-  }
+  const basePrice = !pkg
+    ? 0
+    : packageAmount !== "" && packageAmount != null
+      ? Number(packageAmount) || 0
+      : Number(pkg.price) || 0;
+  const { discountAmount, priceAfterDiscount, discountPercent } =
+    getPackagePrice(
+      basePrice,
+      pkg,
+      findBookedPackage(bookedPackages, packageId),
+    );
 
   // ── Selected extra services ────────────────────────────────────────────────
   // Each selection is pushed as its own array entry, so the same extra
@@ -97,7 +93,11 @@ function PackageSummaryRow({
     quantityByExtraServiceId.set(id, (quantityByExtraServiceId.get(id) || 0) + 1);
   });
 
-  const checkedExtras = (extraServices?.data ?? [])
+  const checkedExtras = withBookedExtras(
+    extraServices?.data,
+    bookedPackages,
+    packageId,
+  )
     .filter((es) => quantityByExtraServiceId.has(es.id as string | number))
     .map((es) => ({
       ...es,
@@ -153,12 +153,14 @@ function PackageSummaryRow({
       </div>
 
       {/* Discount row */}
-      {discount > 0 && (
+      {discountAmount > 0 && (
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">
             {t("DISCOUNT")}{" "}
             <Tag color="volcano" className="ms-1">
-              {isPercentage ? `${discount}%` : `${discount} ${t("EGP")}`}
+              {discountPercent != null
+                ? `${discountPercent}%`
+                : `${discountAmount.toLocaleString()} ${t("EGP")}`}
             </Tag>
           </span>
           <span className="text-red-500">
@@ -168,7 +170,7 @@ function PackageSummaryRow({
       )}
 
       {/* Price after discount */}
-      {discount > 0 && (
+      {discountAmount > 0 && (
         <div className="flex items-center justify-between text-sm font-medium">
           <span className="text-gray-600">{t("PRICE_AFTER_DISCOUNT")}</span>
           <span className="text-green-700">
@@ -239,12 +241,15 @@ type ReservationSummaryProps = {
   onTotalChange?: (total: number) => void;
   /** Customer has a membership: its % is applied by the system, so the final price may be lower */
   hasMembership?: boolean;
+  /** Edit mode: what the reservation already has */
+  bookedPackages?: reservationDetailsData["getPackageDtoList"];
 };
 
 export default function ReservationSummary({
   control,
   onTotalChange,
   hasMembership,
+  bookedPackages,
 }: ReservationSummaryProps) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<
@@ -346,6 +351,7 @@ export default function ReservationSummary({
                 index={index}
                 control={control}
                 onUpdateRow={handleUpdateRow}
+                bookedPackages={bookedPackages}
               />
             ) : null,
           )}

@@ -37,7 +37,7 @@ const packagesQuery = API.injectEndpoints({
           method: "POST",
           body: data,
         }),
-        invalidatesTags: ["packages"],
+        invalidatesTags: ["packages", "services"],
       },
     ),
     editPackage: builder.mutation<
@@ -49,7 +49,7 @@ const packagesQuery = API.injectEndpoints({
         method: "POST",
         body: data,
       }),
-      invalidatesTags: ["packages"],
+      invalidatesTags: ["packages", "services"],
     }),
 
     togglePackage: builder.mutation<
@@ -61,7 +61,7 @@ const packagesQuery = API.injectEndpoints({
         method: "POST",
         body: data,
       }),
-      invalidatesTags: ["packages"],
+      invalidatesTags: ["packages", "services"],
     }),
 
     deletePackage: builder.mutation<
@@ -75,7 +75,7 @@ const packagesQuery = API.injectEndpoints({
           id: String(id),
         },
       }),
-      invalidatesTags: ["packages"],
+      invalidatesTags: ["packages", "services"],
     }),
 
     copyPackage: builder.mutation<
@@ -89,7 +89,7 @@ const packagesQuery = API.injectEndpoints({
             packageId: String(id),
         }
       }),
-      invalidatesTags: ["packages"],
+      invalidatesTags: ["packages", "services"],
     }),
 
     addPackageType: builder.mutation<

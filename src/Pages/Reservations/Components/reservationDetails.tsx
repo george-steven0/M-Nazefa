@@ -38,6 +38,7 @@ import type {
 } from "../../../components/Utilities/Types/types";
 import { toast } from "react-toastify";
 import { cancellationInfo } from "./cancellationInfo";
+import { getPackagePrice, getReservationTotals } from "./reservationTotals";
 
 const { Text, Title: TypographyTitle } = Typography;
 
@@ -814,9 +815,6 @@ const ReservationDetails = () => {
                 </div>
                 <div className="p-4 flex flex-col gap-3">
                   {(() => {
-                    let grandTotal = 0;
-                    let totalWorkers = 0;
-
                     const packageRows = reservation?.getPackageDtoList?.map(
                       (pkg: Record<string, unknown>, index: number) => {
                         const packageDto = (pkg.getPackageDto || {}) as Record<
@@ -834,26 +832,14 @@ const ReservationDetails = () => {
                         // Use pkg.packageAmount as the base price. Fallback to packageDto.price if needed.
                         const basePrice =
                           Number(pkg.packageAmount ?? packageDto.price) || 0;
-                        const discount = Number(packageDto.discount) || 0;
-
-                        const rawIsPercentage =
-                          packageDto.isPercentage ?? packageDto.IsPercentage;
-                        const isPercentage =
-                          rawIsPercentage === true ||
-                          rawIsPercentage === "true";
-
-                        let discountAmount = 0;
-
-                        if (discount > 0) {
-                          if (isPercentage) {
-                            discountAmount = (basePrice * discount) / 100;
-                          } else {
-                            discountAmount = discount;
-                          }
-                        }
-                        const priceAfterDiscount = Math.max(
-                          0,
-                          basePrice - discountAmount,
+                        const {
+                          discountAmount,
+                          priceAfterDiscount,
+                          discountPercent,
+                        } = getPackagePrice(
+                          basePrice,
+                          packageDto,
+                          reservation?.getPackageDtoList?.[index],
                         );
 
                         const extraServicesTotal = extraServices.reduce(
@@ -865,10 +851,6 @@ const ReservationDetails = () => {
                         // Multiply by count if the package has quantity
                         const calculatedTotal =
                           (priceAfterDiscount + extraServicesTotal) * count;
-
-                        grandTotal += calculatedTotal;
-                        totalWorkers +=
-                          Number(packageDto.numberOfWorkers) || 0;
 
                         return (
                           <div
@@ -888,14 +870,14 @@ const ReservationDetails = () => {
                               </span>
                             </div>
 
-                            {discount > 0 && (
+                            {discountAmount > 0 && (
                               <div className="flex items-center justify-between text-sm">
                                 <span className="text-gray-500">
                                   {t("DISCOUNT")}{" "}
                                   <Tag color="volcano" className="ms-1">
-                                    {isPercentage
-                                      ? `${discount}%`
-                                      : `${discount} ${t("EGP")}`}
+                                    {discountPercent != null
+                                      ? `${discountPercent}%`
+                                      : `${discountAmount.toLocaleString()} ${t("EGP")}`}
                                   </Tag>
                                 </span>
                                 <span className="text-red-500">
@@ -904,7 +886,7 @@ const ReservationDetails = () => {
                               </div>
                             )}
 
-                            {discount > 0 && (
+                            {discountAmount > 0 && (
                               <div className="flex items-center justify-between text-sm font-medium">
                                 <span className="text-gray-600">
                                   {t("PRICE_AFTER_DISCOUNT")}
@@ -932,6 +914,12 @@ const ReservationDetails = () => {
                                     >
                                       <span className="text-gray-600 capitalize wrap-break-word">
                                         {es.service as string}
+                                        {Number(es.numberOfWorkers) > 0 && (
+                                          <span className="ms-1 text-xs text-gray-500">
+                                            (+{Number(es.numberOfWorkers)}{" "}
+                                            {t("WORKERS")})
+                                          </span>
+                                        )}
                                       </span>
                                       <span className="text-gray-700 shrink-0">
                                         + {Number(es.price).toLocaleString()}{" "}
@@ -965,13 +953,15 @@ const ReservationDetails = () => {
                       },
                     );
 
-                    const transportationFee =
-                      Number(reservation?.getTransportationFeesDetails?.fee) ||
-                      0;
-                    // Transportation is charged per worker across all packages
-                    const transportationTotal =
-                      totalWorkers * transportationFee;
-                    grandTotal += transportationTotal;
+                    if (!reservation) return null;
+                    const {
+                      totalWorkers,
+                      transportationFee,
+                      transportationTotal,
+                      extraToolsTotal,
+                      adjustment,
+                      total,
+                    } = getReservationTotals(reservation);
 
                     return (
                       <>
@@ -990,12 +980,33 @@ const ReservationDetails = () => {
                             </span>
                           </div>
                         )}
+                        {(
+                          [
+                            ["RESERVATION_EXTRA_TOOLS", extraToolsTotal],
+                            ["RESERVATION_ADJUSTMENT", adjustment],
+                          ] as const
+                        ).map(([label, amount]) =>
+                          amount !== 0 ? (
+                            <div
+                              key={label}
+                              className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3"
+                            >
+                              <span className="font-medium text-[#1D1B1B]">
+                                {t(label)}
+                              </span>
+                              <span className="text-gray-700 shrink-0">
+                                {amount > 0 ? "+" : "-"}{" "}
+                                {Math.abs(amount).toLocaleString()} {t("EGP")}
+                              </span>
+                            </div>
+                          ) : null,
+                        )}
                         <div className="flex items-center justify-between bg-mainColor/10 rounded-lg px-4 py-3 mt-1">
                           <span className="font-bold text-mainColor text-lg capitalize">
                             {t("TOTAL_AMOUNT")}
                           </span>
                           <span className="font-bold text-mainColor text-xl">
-                            {Number(grandTotal).toLocaleString()} {t("EGP")}
+                            {total.toLocaleString()} {t("EGP")}
                           </span>
                         </div>
                         {Number(reservation?.discountAmount) > 0 && (

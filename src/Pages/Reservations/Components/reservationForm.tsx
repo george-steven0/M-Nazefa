@@ -9,6 +9,7 @@ import type {
   unitScenarioTreeNode,
 } from "../../../components/Utilities/Types/types";
 import UnitScenarioWizard from "./unitScenarioWizard";
+import { isReservationClosed } from "../../../components/Utilities/helper";
 import { useGetUnitScenarioPackagesQuery } from "../../../components/APIs/UnitScenario/UNIT_SCENARIO_QUERY";
 import {
   Button,
@@ -216,6 +217,13 @@ const ReservationForm = () => {
     isLoading: servicesLoading,
     isFetching: servicesIsFetching,
   } = useGetAllServicesQuery();
+
+  // Services with nothing to book are left out, except the selected one (editing an old reservation)
+  const bookableServices = services?.data?.filter(
+    (service) =>
+      service.hasDashboardPackages !== false ||
+      String(service.id) === String(serviceTypeId),
+  );
 
   // all packages (filtered by the selected service when present)
   const {
@@ -428,6 +436,16 @@ const ReservationForm = () => {
     }
   }, [isEditMode, dateParam, setValue]);
 
+  // The area the reservation was booked with keeps its booked fee (the API does the same)
+  const bookedFee = reservationDetails?.data?.getTransportationFeesDetails;
+  const bookedOrCurrentFee = (fee: {
+    id?: string | number;
+    fee: string | number;
+  }) =>
+    isEditMode && bookedFee && String(bookedFee.id) === String(fee.id)
+      ? bookedFee.fee
+      : fee.fee;
+
   const handleSubmitForm = async (data: reservationFormProps) => {
     const formattedData = {
       ...data,
@@ -502,6 +520,9 @@ const ReservationForm = () => {
 
       {reservationDetailsIsFetching || reservationDetailsLoading ? (
         <Skeleton active paragraph={{ rows: 16 }} />
+      ) : isEditMode && isReservationClosed(reservationDetails?.data) ? (
+        // Reached by a link: the edit buttons are disabled for it
+        <p className="mt-4 text-lg text-mainRed">{t("DONE_CANNOT_EDIT")}</p>
       ) : (
         <section className="mt-4 form-container">
           <form onSubmit={handleSubmit(handleSubmitForm)} noValidate>
@@ -1625,7 +1646,10 @@ const ReservationForm = () => {
                           const selectedFee = transportationFees?.data?.find(
                             (fee) => String(fee.id) === String(e),
                           );
-                          setValue("fee", selectedFee?.fee ?? "");
+                          setValue(
+                            "fee",
+                            selectedFee ? bookedOrCurrentFee(selectedFee) : "",
+                          );
                         }}
                         options={transportationFees?.data
                           ?.filter(
@@ -1634,7 +1658,7 @@ const ReservationForm = () => {
                           )
                           ?.map((fee) => ({
                             value: fee.id,
-                            label: fee.fee || "---",
+                            label: bookedOrCurrentFee(fee) || "---",
                           }))}
                       />
                     )}
@@ -1662,7 +1686,7 @@ const ReservationForm = () => {
 
                 <div className="service-filter-wrapper col-span-full">
                   <label className="block mb-1 capitalize font-medium">
-                    {t("UNIT_TYPE_SERVICE")}
+                    {t("SERVICE")}
                   </label>
                   <Select
                     loading={servicesLoading || servicesIsFetching}
@@ -1680,7 +1704,7 @@ const ReservationForm = () => {
                         .toLowerCase()
                         .includes(input.toLowerCase())
                     }
-                    options={services?.data?.map((service) => ({
+                    options={bookableServices?.map((service) => ({
                       value: service.id,
                       label: lang === "en" ? service.title : service.arTitle,
                     }))}
@@ -1780,6 +1804,14 @@ const ReservationForm = () => {
                                 errors={errors}
                                 watch={watch}
                                 setValue={setValue}
+                                bookedPackages={
+                                  reservationDetails?.data?.getPackageDtoList
+                                }
+                                unitDetailsChanged={
+                                  !!unitScenario &&
+                                  unitScenario.id !==
+                                    reservationDetails?.data?.unitScenarioId
+                                }
                                 scenarioPackage={scenarioPackageOf(
                                   watch(
                                     `addReservationPackagesDtos.${index}.packageId`,
@@ -1930,6 +1962,7 @@ const ReservationForm = () => {
                 control={control}
                 onTotalChange={setReservationTotal}
                 hasMembership={!!customerData?.hasMembership}
+                bookedPackages={reservationDetails?.data?.getPackageDtoList}
               />
 
               <div className="md:col-span-full">

@@ -16,6 +16,8 @@ import type {
   reservationDetailsData,
 } from "../../../components/Utilities/Types/types";
 
+import { getPackagePrice, getReservationTotals } from "./reservationTotals";
+
 type pdfAddress = NonNullable<clientFormPropsType["address"]>[number];
 
 // Tajawal covers both Arabic and Latin, so mixed / RTL text renders and is
@@ -264,9 +266,14 @@ export const ReservationDetailsPdf = ({
 
   // const phoneNumbersObj = data.phoneNumbers || [{ id: 1, phone: "N/A" }];
 
-  let grandTotal = 0;
-  let totalWorkers = 0;
-  const transportationFee = Number(data.getTransportationFeesDetails?.fee) || 0;
+  const {
+    totalWorkers,
+    transportationFee,
+    transportationTotal,
+    extraToolsTotal,
+    adjustment,
+    total,
+  } = getReservationTotals(data);
 
   return (
     <Document>
@@ -584,29 +591,14 @@ export const ReservationDetailsPdf = ({
             const count = Number(pkg.count) || 1;
             const basePrice =
               Number(pkg.packageAmount ?? packageDto.price) || 0;
-            const discount = Number(packageDto.discount) || 0;
-            const rawIsPercentage =
-              packageDto.isPercentage ?? packageDto.isPercentage;
-            const isPercentage = rawIsPercentage === true;
-
-            let discountAmount = 0;
-            if (discount > 0) {
-              if (isPercentage) {
-                discountAmount = (basePrice * discount) / 100;
-              } else {
-                discountAmount = discount;
-              }
-            }
-
-            const priceAfterDiscount = Math.max(0, basePrice - discountAmount);
+            const { discountAmount, priceAfterDiscount, discountPercent } =
+              getPackagePrice(basePrice, packageDto, pkg);
             const extraServicesTotal = extraServices.reduce(
               (sum, es) => sum + (Number(es.price) || 0),
               0,
             );
             const calculatedTotal =
               (priceAfterDiscount + extraServicesTotal) * count;
-            grandTotal += calculatedTotal;
-            totalWorkers += Number(packageDto.numberOfWorkers) || 0;
 
             return (
               <View key={index} style={styles.packageCard}>
@@ -641,13 +633,13 @@ export const ReservationDetailsPdf = ({
                   </View>
                 </View>
 
-                {discount > 0 && (
+                {discountAmount > 0 && (
                   <View style={[styles.row, { marginTop: 4 }]}>
                     <View style={styles.col}>
                       <Text style={styles.label}>{t("DISCOUNT")}</Text>
                       <Text style={[styles.value, { color: "#ef4444" }]}>
                         - {discountAmount.toLocaleString()} L.E (
-                        {isPercentage ? `${discount}%` : t("FIXED")})
+                        {discountPercent != null ? `${discountPercent}%` : t("FIXED")})
                       </Text>
                     </View>
                   </View>
@@ -660,6 +652,9 @@ export const ReservationDetailsPdf = ({
                       <View key={esIdx} style={styles.extraServiceItem}>
                         <Text style={styles.extraServiceText}>
                           • {es.service}
+                          {Number(es.numberOfWorkers) > 0
+                            ? ` (+${es.numberOfWorkers} ${t("WORKERS")})`
+                            : ""}
                         </Text>
                         <Text style={styles.extraServiceText}>
                           + {Number(es.price).toLocaleString()} L.E
@@ -696,15 +691,30 @@ export const ReservationDetailsPdf = ({
                   {transportationFee.toLocaleString()})
                 </Text>
                 <Text style={styles.summaryText}>
-                  {(totalWorkers * transportationFee).toLocaleString()} L.E
+                  {transportationTotal.toLocaleString()} L.E
                 </Text>
               </View>
+            )}
+            {(
+              [
+                ["RESERVATION_EXTRA_TOOLS", extraToolsTotal],
+                ["RESERVATION_ADJUSTMENT", adjustment],
+              ] as const
+            ).map(([label, amount]) =>
+              amount !== 0 ? (
+                <View key={label} style={styles.summaryRow}>
+                  <Text style={styles.summaryText}>{t(label)}</Text>
+                  <Text style={styles.summaryText}>
+                    {amount > 0 ? "" : "- "}
+                    {Math.abs(amount).toLocaleString()} L.E
+                  </Text>
+                </View>
+              ) : null,
             )}
             <View style={styles.summaryTotal}>
               <Text style={styles.summaryTotalText}>{t("TOTAL_AMOUNT")}</Text>
               <Text style={styles.summaryTotalText}>
-                {(grandTotal + totalWorkers * transportationFee).toLocaleString()}{" "}
-                L.E
+                {total.toLocaleString()} L.E
               </Text>
             </View>
             {Number(data?.discountAmount) > 0 && (

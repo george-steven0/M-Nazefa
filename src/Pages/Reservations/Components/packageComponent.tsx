@@ -8,6 +8,7 @@ import {
   type UseFormWatch,
 } from "react-hook-form";
 import type {
+  reservationDetailsData,
   reservationFormProps,
   unitScenarioPackageProps,
 } from "../../../components/Utilities/Types/types";
@@ -22,6 +23,7 @@ import { useEffect } from "react";
 import { useAppSelector } from "../../../components/APIs/store";
 import { useTranslation } from "react-i18next";
 import { FaMinus, FaPlus } from "react-icons/fa";
+import { findBookedPackage, withBookedExtras } from "./reservationTotals";
 
 type extraPackageProps = {
   index: number;
@@ -32,6 +34,10 @@ type extraPackageProps = {
   loading?: boolean;
   /** Price rule of the selected package for the chosen unit scenario (none = no unit details) */
   scenarioPackage?: unitScenarioPackageProps;
+  /** Edit mode: what the reservation already has */
+  bookedPackages?: reservationDetailsData["getPackageDtoList"];
+  /** Other unit details were chosen: the package is priced again instead of keeping its booked price */
+  unitDetailsChanged?: boolean;
 };
 
 export default function ExtraPackage({
@@ -42,6 +48,8 @@ export default function ExtraPackage({
   loading,
   watch,
   scenarioPackage,
+  bookedPackages,
+  unitDetailsChanged,
 }: extraPackageProps) {
 
   const { lang } = useAppSelector((state) => state?.lang);
@@ -74,17 +82,22 @@ export default function ExtraPackage({
   // price) or typed by staff, which is only prefilled while still empty.
   const customizable = !!scenarioPackage?.isPriceCustomizable;
   const scenarioPrice = scenarioPackage ? scenarioPackage.price : undefined;
+  // A package that is already booked keeps the price it was booked with
+  const bookedPrice = unitDetailsChanged
+    ? undefined
+    : findBookedPackage(bookedPackages, packageId)?.packageAmount;
   useEffect(() => {
     if (!packageId || !packageData) return;
     const amountField = `addReservationPackagesDtos.${index}.packageAmount` as const;
-    const defaultPrice = Number(scenarioPrice ?? packageData.price) || 0;
+    const defaultPrice = 
+      Number(bookedPrice ?? scenarioPrice ?? packageData.price) || 0;
     if (customizable) {
       const current = watch(amountField);
       if (current === "" || current == null) setValue(amountField, defaultPrice);
       return;
     }
     setValue(amountField, defaultPrice);
-  }, [index, packageId, packageData, setValue, watch, customizable, scenarioPrice]);
+  }, [index, packageId, packageData, setValue, watch, customizable, scenarioPrice, bookedPrice]);
 
   //   console.log(packageById?.data?.price);
 
@@ -177,7 +190,11 @@ export default function ExtraPackage({
       ) : extraServicesLoading || extraServicesIsFetching ? (
         <Skeleton active paragraph={{ rows: 3 }} />
       ) : (
-        extraServices?.data?.map((item) => {
+        withBookedExtras(
+          extraServices?.data,
+          bookedPackages,
+          packageId,
+        ).map((item) => {
           const quantity = getQuantity(item.id);
 
           return (
@@ -195,6 +212,11 @@ export default function ExtraPackage({
                     </span>
                   )}
                 </Tag>
+                {item.isRetired && (
+                  <Tag color="orange" className="normal-case">
+                    {t("BOOKED_EXTRA_RETIRED")}
+                  </Tag>
+                )}
               </span>
 
               <div className="flex items-center gap-2">

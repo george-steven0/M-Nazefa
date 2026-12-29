@@ -52,6 +52,17 @@ export const WIRE_DATE_TIME = "YYYY-MM-DDTHH:mm:ss";
 export const egyptNow = () =>
   dayjs(dayjs().tz("Africa/Cairo").format(WIRE_DATE_TIME));
 
+/** Done and confirmed: closed for editing (the API refuses it for everyone) */
+export const isReservationClosed = (
+  reservation:
+    | { isConfirmed?: boolean | null; reservationDate?: string | null }
+    | null
+    | undefined,
+) =>
+  !!reservation?.isConfirmed &&
+  !!reservation.reservationDate &&
+  !dayjs(reservation.reservationDate.replace("Z", "")).isAfter(egyptNow());
+
 export const fullDateFormat = (date: string) => {
   if (!date) return;
   const format = dayjs(date).format("DD-MM-YYYY, h:mm A");

@@ -69,7 +69,9 @@ const ServiceForm = () => {
     }
   }, [service, reset, id, serviceSuccess]);
 
-  const handleFormSubmit = async (data: serviceFormProps) => {
+  const handleFormSubmit = async (formData: serviceFormProps) => {
+    // Packages are optional; an empty list tells the API the service has none
+    const data = { ...formData, packages: formData.packages ?? [] };
     try {
       if (id) {
         await editService(data).unwrap();
@@ -163,16 +165,10 @@ const ServiceForm = () => {
                 </div>
 
                 <div className="md:col-span-full">
-                  <label>{t("SELECT_PACKAGE")} <Astrisk /></label>
+                  <label>{t("SELECT_PACKAGE")}</label>
                   <Controller
                     control={control}
                     name="packages"
-                    rules={{
-                      required: {
-                        value: true,
-                        message: t("REQUIRED"),
-                      },
-                    }}
                     render={({ field }) => (
                       <Select
                         {...field}
@@ -180,7 +176,6 @@ const ServiceForm = () => {
                         size="large"
                         className=" max-h-10 border-[#C4C4C4] border rounded-md capitalize [&>.ant-select-selector]:capitalize"
                         variant="filled"
-                        status={errors?.packages ? "error" : ""}
                         loading={packagesLoading || packagesFetching}
                         // defaultValue="male"
                         style={{ width: "100%" }}
@@ -200,8 +195,6 @@ const ServiceForm = () => {
                       />
                     )}
                   />
-
-                  {errors?.packages ? <p>{errors?.packages?.message}</p> : null}
                 </div>
 
                 <div className="col-span-full">

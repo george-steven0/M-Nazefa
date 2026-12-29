@@ -583,24 +583,20 @@ export default function PackageForm() {
 
               <div className="col-span-full">
                 <label>
-                  {t("UNIT_TYPE_SERVICE")} <Astrisk />
+                  {t("SERVICE")}
                 </label>
                 <Controller
                   control={control}
                   name="packageTypeId"
-                  rules={{
-                    required: {
-                      value: true,
-                      message: t("REQUIRED"),
-                    },
-                  }}
                   render={({ field }) => (
                     <Select
                       {...field}
+                      value={field.value || null}
+                      onChange={(value) => field.onChange(value ?? "")}
+                      allowClear
                       variant="filled"
-                      placeholder={t("SELECT_UNIT_TYPE_SERVICE")}
+                      placeholder={t("SELECT_SERVICE")}
                       className="w-full border border-[#C4C4C4] rounded-md h-10"
-                      status={errors?.packageTypeId ? "error" : ""}
                       loading={isServicesLoading || isServicesFetching}
                       options={services?.data?.map((item) => ({
                         label: lang === "ar" ? item.arTitle : item.title,
@@ -612,9 +608,12 @@ export default function PackageForm() {
                   )}
                 />
 
-                {errors?.packageTypeId ? (
-                  <p>{errors?.packageTypeId?.message}</p>
-                ) : null}
+                {/* Not an error: the reservation form hides such a package once a service is picked */}
+                {!watch("packageTypeId") && (
+                  <span className="text-sm text-gray-500">
+                    {t("PACKAGE_WITHOUT_SERVICE_HINT")}
+                  </span>
+                )}
               </div>
 
               <div>

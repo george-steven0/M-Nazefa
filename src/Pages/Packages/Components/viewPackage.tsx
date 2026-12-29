@@ -139,15 +139,15 @@ const ViewPackage = () => {
           <section className="package-details-wrapper md:max-w-[90%] mx-auto">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-5 [&>div]:text-center [&>div]:flex [&>div]:flex-col [&>div]:gap-2 [&>div]:items-center [&>div>p]:font-semibold [&>div>p]:text-xl capitalize">
               <div className="package-type-wrapper w-full bg-[#EDF2F5] text-mainColor py-3 rounded-md p-2">
-                <label>{t("PACKAGE_TYPE")}:</label>
+                <label>{t("SERVICE")}:</label>
                 <p className="flex items-center gap-2">
                   <span>
                     <LuPackageOpen size={25} />
                   </span>
                   <span className="text-base">
-                    {lang === "ar"
+                    {(lang === "ar"
                       ? packageById?.data?.packageTypeArName
-                      : packageById?.data?.packageTypeName || t("NA")}
+                      : packageById?.data?.packageTypeName) || t("NA")}
                   </span>
                 </p>
               </div>
